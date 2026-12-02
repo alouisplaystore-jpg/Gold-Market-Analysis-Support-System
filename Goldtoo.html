@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบวิเคราะห์ทองคำ MTF Pro (เสถียรสูง + H1/5M Pivot + แจ้งเตือนครบ)</title>
+<style>
+:root{
+  --bg:#faf6ea;--card:#fff;--tx:#2a2412;--mut:#7a6f4d;
+  --gold:#b8860b;--bd:#e6dcb8;--g:#168a45;--r:#c62828;--b:#1a73e8;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+
+html.is-dark{
+  --bg:#17140a;--card:#241f10;--tx:#f5ecd0;--mut:#b5a874;
+  --gold:#e0b030;--bd:#3d3517;--g:#3ecf7a;--r:#ff6b6b;--b:#64b5f6
+}
+
+html[data-palette="emerald"]{
+  --bg:#f2f8f5;--card:#ffffff;--tx:#132a20;--mut:#557466;
+  --gold:#0f8a5f;--bd:#cce5da;--g:#128c4b;--r:#c62828;--b:#1565c0
+}
+html[data-palette="emerald"].is-dark{
+  --bg:#0c1b15;--card:#152b22;--tx:#e2f5ec;--mut:#8ab5a2;
+  --gold:#34d399;--bd:#234738;--g:#4ade80;--r:#ff6b6b;--b:#60a5fa
+}
+html[data-palette="sapphire"]{
+  --bg:#f3f7fc;--card:#ffffff;--tx:#132238;--mut:#586f8c;
+  --gold:#1d63c8;--bd:#cfe0f5;--g:#15884a;--r:#c62828;--b:#1a73e8
+}
+html[data-palette="sapphire"].is-dark{
+  --bg:#0d1522;--card:#162338;--tx:#e4efff;--mut:#8ba5c9;
+  --gold:#60a5fa;--bd:#253a5c;--g:#3ecf7a;--r:#ff6b6b;--b:#93c5fd
+}
+html[data-palette="rose"]{
+  --bg:#fdf4f6;--card:#ffffff;--tx:#30141c;--mut:#825763;
+  --gold:#c23b5a;--bd:#f2d0d8;--g:#15884a;--r:#c62828;--b:#1a73e8
+}
+html[data-palette="rose"].is-dark{
+  --bg:#1d0d12;--card:#2d161d;--tx:#fce7ec;--mut:#c28d9b;
+  --gold:#fb7185;--bd:#4d2531;--g:#3ecf7a;--r:#ff7575;--b:#64b5f6
+}
+
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;padding:12px;max-width:540px;margin:0 auto;transition:background .25s,color .25s}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px;gap:6px;flex-wrap:wrap}
+h1{font-size:17px;margin:0;color:var(--gold)}
+.hdr-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.live-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:20px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 rgba(22,138,69,.7);animation:pulse 1.5s infinite}
+.pulse.off{background:var(--mut);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,138,69,.7)}70%{box-shadow:0 0 0 6px rgba(22,138,69,0)}100%{box-shadow:0 0 0 0 rgba(22,138,69,0)}}
+
+.alert-banner{
+  display:none;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 12px;border-radius:12px;margin-bottom:8px;
+  font-size:12.5px;font-weight:700;border:2px solid transparent;
+}
+.alert-banner.show-buy{display:flex;background:rgba(22,138,69,.16);color:var(--g);border-color:var(--g);animation:blinkBuy .9s ease-in-out infinite}
+.alert-banner.show-sell{display:flex;background:rgba(198,40,40,.16);color:var(--r);border-color:var(--r);animation:blinkSell .9s ease-in-out infinite}
+.alert-banner.show-entry{display:flex;background:rgba(184,134,11,.18);color:var(--gold);border-color:var(--gold);animation:blinkEntry .85s ease-in-out infinite}
+.alert-banner.show-tp{display:flex;background:rgba(22,138,69,.20);color:var(--g);border-color:var(--g);animation:blinkTp .8s ease-in-out infinite}
+@keyframes blinkBuy{0%,100%{box-shadow:0 0 0 0 rgba(22,138,69,.55);transform:scale(1)}50%{box-shadow:0 0 14px 3px rgba(22,138,69,.35);background:rgba(22,138,69,.28);transform:scale(1.008)}}
+@keyframes blinkSell{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.55);transform:scale(1)}50%{box-shadow:0 0 14px 3px rgba(198,40,40,.35);background:rgba(198,40,40,.28);transform:scale(1.008)}}
+@keyframes blinkEntry{0%,100%{box-shadow:0 0 0 0 rgba(184,134,11,.55)}50%{box-shadow:0 0 14px 3px rgba(184,134,11,.35);background:rgba(184,134,11,.30)}}
+@keyframes blinkTp{0%,100%{box-shadow:0 0 0 0 rgba(22,138,69,.6)}50%{box-shadow:0 0 16px 4px rgba(22,138,69,.4);background:rgba(22,138,69,.32)}}
+.alert-close{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
+
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;margin-bottom:11px;transition:background .25s,border-color .25s}
+label{display:block;font-size:12.5px;color:var(--mut);margin:9px 0 4px}
+input,select{width:100%;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);transition:background .3s,border-color .25s}
+.theme-sel{width:auto;padding:5px 8px;font-size:11.5px;border-radius:12px;font-weight:600}
+.prox-sel{width:auto;padding:3px 7px;font-size:11px;border-radius:8px;font-weight:600}
+.flash-up{background:rgba(22,138,69,.22)!important}
+.flash-dn{background:rgba(198,40,40,.22)!important}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.seg button{flex:1;padding:9px 5px;border:0;background:var(--bg);color:var(--mut);font-size:12.5px;cursor:pointer;font-weight:500}
+.seg button.on{background:var(--gold);color:#fff;font-weight:700}
+.big{font-size:29px;font-weight:700;text-align:center;margin:4px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.box{border:1px solid var(--bd);border-radius:10px;padding:9px 7px;text-align:center;background:var(--bg)}
+.box small{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}.box b{font-size:15.5px}
+.g{color:var(--g)}.r{color:var(--r)}.b{color:var(--b)}.gold{color:var(--gold)}
+.bar{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--r),var(--bd) 50%,var(--g));position:relative;margin:14px 0 6px}
+.dot{position:absolute;top:-4px;width:6px;height:22px;background:var(--tx);border-radius:3px;transform:translateX(-3px);transition:left .3s ease}
+.st{text-align:center;font-weight:700;padding:8px;border-radius:10px;margin-top:8px;font-size:13.5px}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut);margin-top:5px;gap:6px;flex-wrap:wrap}
+.btn-sm{padding:6px 9px;font-size:12px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer;font-weight:600}
+.btn-green{background:var(--g);color:#fff;border-color:var(--g)}
+.btn-gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn-red{background:var(--r);color:#fff;border-color:var(--r)}
+.note{font-size:11.5px;color:var(--mut);margin-top:8px;line-height:1.5}
+
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.sec-title{font-size:14px;font-weight:700;color:var(--gold)}
+.sig-pill{padding:5px 10px;border-radius:20px;font-size:11.5px;font-weight:700}
+.sig-buy{background:rgba(22,138,69,.18);color:var(--g);border:1px solid var(--g)}
+.sig-sell{background:rgba(198,40,40,.18);color:var(--r);border:1px solid var(--r)}
+.sig-wait{background:rgba(184,134,11,.18);color:var(--gold);border:1px solid var(--gold)}
+
+.sound-toolbar{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;margin-bottom:8px;flex-wrap:wrap;font-size:11.5px}
+.sound-btns{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.btn-sound-on{background:var(--gold);color:#fff;border-color:var(--gold)}
+
+.mtf-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+.mtf-card{border:1px solid var(--bd);border-radius:10px;padding:8px 9px;background:var(--bg)}
+.mtf-top{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;margin-bottom:4px}
+.mtf-tag{font-size:10.5px;padding:2px 6px;border-radius:6px;font-weight:700}
+.tag-up{background:rgba(22,138,69,.16);color:var(--g)}
+.tag-dn{background:rgba(198,40,40,.16);color:var(--r)}
+.tag-sw{background:rgba(184,134,11,.16);color:var(--gold)}
+.mtf-stats{font-size:11px;color:var(--mut);line-height:1.45}
+.mtf-stats b{color:var(--tx)}
+
+.conf-wrap{margin:6px 0 8px}
+.conf-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:4px;gap:6px;flex-wrap:wrap}
+.conf-track{height:8px;border-radius:6px;background:var(--bg);border:1px solid var(--bd);overflow:hidden}
+.conf-fill{height:100%;width:0%;transition:width .35s ease,background .35s ease;background:var(--gold)}
+.size-adj-note{margin-top:6px;font-size:11px;padding:5px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--bd);color:var(--mut)}
+.size-adj-note.warn{border-color:var(--gold);color:var(--gold);font-weight:600}
+
+.spark-wrap{border:1px solid var(--bd);border-radius:10px;background:var(--bg);padding:6px;margin:8px 0}
+.chart-tabs{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px}
+.ctab-group{display:flex;gap:4px}
+.ctab{padding:3px 8px;font-size:11px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--mut);cursor:pointer;font-weight:600}
+.ctab.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+canvas{width:100%;height:110px;display:block}
+
+.reason-box{font-size:12.5px;line-height:1.55;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;margin-top:8px}
+.sub-lbl{font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 5px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.rec-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.rec-box{border:1px solid var(--bd);border-radius:10px;padding:8px 5px;text-align:center;background:var(--bg);transition:border-color .2s,box-shadow .2s}
+.rec-box.near-hit{border-width:2px;box-shadow:0 0 8px rgba(184,134,11,.35)}
+.rec-box small{display:block;font-size:10.5px;color:var(--mut)}.rec-box b{font-size:14.5px;display:block;margin:2px 0}
+.rec-box span{font-size:10px;color:var(--mut);display:block}
+.rec-box .pick-btn{margin-top:5px;width:100%;padding:4px 5px;font-size:11px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;font-weight:600}
+.checklist{margin-top:7px;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:11px}
+.chk-ok{color:var(--g);font-weight:600}.chk-no{color:var(--mut)}
+.feed-pills{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.fpill{font-size:10.5px;padding:2px 7px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--mut)}
+.fpill.ok{border-color:var(--g);color:var(--g);font-weight:600}
+
+.session-bar{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;font-size:11.5px;margin-bottom:8px;gap:6px;flex-wrap:wrap}
+.news-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.news-item{border:1px solid var(--bd);border-radius:9px;padding:8px 10px;background:var(--bg);font-size:12px;line-height:1.45}
+.news-item a{color:var(--tx);text-decoration:none;font-weight:600;display:block}
+.news-item a:hover{color:var(--gold);text-decoration:underline}
+.news-meta{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:10.5px;color:var(--mut)}
+.sent-badge{padding:1px 6px;border-radius:8px;font-weight:700;font-size:10px}
+.sent-bull{background:rgba(22,138,69,.16);color:var(--g)}
+.sent-bear{background:rgba(198,40,40,.16);color:var(--r)}
+.sent-neu{background:rgba(184,134,11,.15);color:var(--gold)}
+
+.toggle-line{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:6px 9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);margin-top:7px;cursor:pointer}
+.toggle-line input{width:auto;margin:0;accent-color:var(--gold);transform:scale(1.15)}
+
+/* Auth & Admin Panel */
+.auth-wrap{max-width:420px;margin:28px auto}
+.auth-err{margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(198,40,40,.14);border:1px solid var(--r);color:var(--r);font-size:12px;font-weight:600;display:none}
+.user-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 8px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);color:var(--gold)}
+.user-row{border:1px solid var(--bd);border-radius:10px;padding:9px 10px;background:var(--bg);margin-top:7px}
+.user-row-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.user-badge{font-size:10.5px;padding:2px 7px;border-radius:8px;font-weight:700}
+.badge-active{background:rgba(22,138,69,.16);color:var(--g)}
+.badge-disabled{background:rgba(198,40,40,.16);color:var(--r)}
+.user-acts{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="auth-wrap">
+  <div class="hdr" style="justify-content:center;margin-bottom:12px">
+    <h1 style="font-size:20px">🔐 เข้าสู่ระบบวิเคราะห์ทองคำ MTF Pro</h1>
+  </div>
+  <div class="card">
+    <div class="sec-head">
+      <span class="sec-title">ยืนยันตัวตนก่อนเข้าใช้งาน</span>
+      <span class="sig-pill sig-wait">🔒 ล็อคระบบ</span>
+    </div>
+    <form id="loginForm">
+      <label for="loginUser">ชื่อผู้ใช้ (Username)</label>
+      <input id="loginUser" type="text" autocomplete="username" placeholder="กรอกชื่อผู้ใช้" required>
+
+      <label for="loginPass">รหัสผ่าน (Password)</label>
+      <input id="loginPass" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required>
+
+      <button type="submit" class="btn-sm btn-gold" style="width:100%;padding:10px;font-size:14px;margin-top:12px">เข้าสู่ระบบ</button>
+      <div id="loginError" class="auth-err"></div>
+    </form>
+    <div class="note">ระบบอนุญาตเฉพาะผู้ใช้งานที่ได้รับสิทธิ์หรือผู้ดูแลระบบเท่านั้น</div>
+  </div>
+</div>
+
+<div id="appContent" style="display:none">
+  <div class="hdr">
+    <h1>🥇 วิเคราะห์ทองคำ MTF Pro</h1>
+    <div class="hdr-tools">
+      <span id="currentUserBadge" class="user-pill">👤 -</span>
+      <select id="paletteSel" class="theme-sel" title="เลือกชุดสีธีม">
+        <option value="gold">🥇 ทองคำ</option>
+        <option value="emerald">🌿 มรกต</option>
+        <option value="sapphire">💎 ไพลิน</option>
+        <option value="rose">🌹 กุหลาบ</option>
+      </select>
+      <button id="darkBtn" type="button" class="live-badge" title="สลับโหมดสว่าง/มืด">🌗 อัตโนมัติ</button>
+      <button id="liveBtn" type="button" class="live-badge" title="คลิกเพื่อเปิด/ปิดการดึงราคาสด">
+        <span id="pulseDot" class="pulse"></span>
+        <span id="liveTxt">LIVE 2.5s</span>
+      </button>
+      <button id="logoutBtn" type="button" class="live-badge" title="ออกจากระบบ">🚪 ออก</button>
+    </div>
+  </div>
+
+  <div id="adminCard" class="card" style="display:none">
+    <div class="sec-head">
+      <span class="sec-title">🛠️ จัดการผู้ใช้งาน (Admin Panel)</span>
+      <span id="userCountBadge" class="sig-pill sig-buy">0 Users</span>
+    </div>
+
+    <form id="userForm">
+      <input type="hidden" id="editOrigUsername" value="">
+      <div class="row">
+        <div>
+          <label for="admUsername">Username</label>
+          <input id="admUsername" type="text" placeholder="เช่น user01" style="padding:8px;font-size:14px" required>
+        </div>
+        <div>
+          <label for="admPassword">Password</label>
+          <input id="admPassword" type="text" placeholder="รหัสผ่าน" style="padding:8px;font-size:14px" required>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="admStatus">สถานะ</label>
+          <select id="admStatus" style="padding:8px;font-size:13.5px">
+            <option value="active">ใช้งานได้</option>
+            <option value="disabled">ระงับชั่วคราว</option>
+          </select>
+        </div>
+        <div>
+          <label for="admExpiry">วันหมดอายุ (เว้นว่าง = ไม่จำกัด)</label>
+          <input id="admExpiry" type="date" style="padding:8px;font-size:13.5px">
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">
+        <button id="admSaveBtn" type="submit" class="btn-sm btn-green" style="flex:1;padding:8px">➕ เพิ่ม User</button>
+        <button id="admCancelEditBtn" type="button" class="btn-sm" style="display:none;padding:8px">ยกเลิกแก้ไข</button>
+      </div>
+    </form>
+
+    <div id="userList" style="margin-top:8px"></div>
+  </div>
+
+  <div id="confluenceAlertBar" class="alert-banner" role="alert">
+    <span id="confluenceAlertText">🚨 สัญญาณ H1 + 5M ตรงกัน!</span>
+    <button id="dismissConfBtn" type="button" class="alert-close">ปิดแถบ</button>
+  </div>
+
+  <div id="zoneAlertBar" class="alert-banner" role="alert">
+    <span id="zoneAlertText">🎯 ราคาเข้าใกล้โซนสำคัญ!</span>
+    <button id="dismissZoneBtn" type="button" class="alert-close">ปิดแถบ</button>
+  </div>
+
+  <div class="card">
+    <div class="sec-head">
+      <span id="analyzerTitle" class="sec-title">📊 วิเคราะห์แนวโน้ม H1 + 5M (เสถียรสูง)</span>
+      <span id="aiSignalBadge" class="sig-pill sig-wait">⏳ กำลังโหลดกราฟ...</span>
+    </div>
+
+    <div class="sound-toolbar">
+      <span id="alertStatusText">🔔 เตือน H1+5M & โซนเข้า/TP</span>
+      <div class="sound-btns">
+        <select id="proxZoneSel" class="prox-sel" title="ระยะห่างโซนแจ้งเตือนใกล้จุดเข้าและ TP">
+          <option value="0.5">โซน ±0.50</option>
+          <option value="1.0" selected>โซน ±1.00</option>
+          <option value="1.5">โซน ±1.50</option>
+        </select>
+        <button id="toggleSoundBtn" type="button" class="btn-sm btn-sound-on">🔊 เสียง: เปิด</button>
+        <button id="testSoundBtn" type="button" class="btn-sm">🎵 ทดสอบ</button>
+      </div>
+    </div>
+
+    <div class="mtf-grid">
+      <div class="mtf-card">
+        <div class="mtf-top">
+          <span>🕒 ไทม์เฟรม H1 (ภาพใหญ่)</span>
+          <span id="h1Badge" class="mtf-tag tag-sw">รอข้อมูล</span>
+        </div>
+        <div class="mtf-stats" id="h1Stats">
+          EMA 20/50: -<br>
+          RSI: - | MACD: -<br>
+          Pivot รับ/ต้าน: -
+        </div>
+      </div>
+      <div class="mtf-card">
+        <div class="mtf-top">
+          <span>⚡ ไทม์เฟรม 5M (จังหวะเข้า)</span>
+          <span id="m5Badge" class="mtf-tag tag-sw">รอข้อมูล</span>
+        </div>
+        <div class="mtf-stats" id="m5Stats">
+          EMA 20/50: -<br>
+          RSI: - | MACD: -<br>
+          Pivot รับ/ต้าน: -
+        </div>
+      </div>
+    </div>
+
+    <div class="seg" style="margin-bottom:6px">
+      <button id="tAuto" type="button" class="on">🤖 ออโต้ ATR</button>
+      <button id="tShort" type="button">⚡ สั้น 300–500</button>
+      <button id="tLong" type="button">📈 ยาว 500–1,000</button>
+    </div>
+    <div class="meta" style="margin-top:0;margin-bottom:4px">
+      <span id="atrSwitchStatus">โหมดเป้า: กำลังประเมิน ATR H1...</span>
+      <span>เกณฑ์สลับ: ATR H1 ≥ 5.50 = ยาว</span>
+    </div>
+
+    <div class="row" style="margin-top:6px;align-items:center">
+      <div style="flex:1.15">
+        <label style="margin:0 0 3px">เกณฑ์คะแนนขั้นต่ำ</label>
+        <select id="minScoreSel" style="padding:7px 8px;font-size:12.5px;font-weight:600">
+          <option value="72" selected>≥ 72% (เข้มงวด)</option>
+          <option value="60">≥ 60% (ปานกลาง)</option>
+          <option value="50">≥ 50% (ยืดหยุ่น)</option>
+        </select>
+      </div>
+      <div style="flex:1.35">
+        <label class="toggle-line" style="margin-top:16px;padding:7px 9px;font-size:11.5px">
+          <span>🛡️ ตามเทรนด์ H1 เท่านั้น</span>
+          <input type="checkbox" id="strictH1" checked>
+        </label>
+      </div>
+    </div>
+
+    <div class="conf-wrap">
+      <div class="conf-top">
+        <span>คะแนนความแม่นยำรวม (MTF + Pivot + News)</span>
+        <b id="confScore">0%</b>
+      </div>
+      <div class="conf-track"><div id="confBar" class="conf-fill"></div></div>
+      <div id="sizeAdjNote" class="size-adj-note">⚖️ ขนาดไม้: เต็มสัดส่วน (100%) เมื่อคะแนนถึงเกณฑ์</div>
+      <div id="confChecks" class="checklist"></div>
+    </div>
+
+    <div class="spark-wrap">
+      <div class="chart-tabs">
+        <div class="ctab-group">
+          <button type="button" class="ctab on" id="tab5m" onclick="setChartView('5m')">กราฟ 5M</button>
+          <button type="button" class="ctab" id="tab1h" onclick="setChartView('1h')">กราฟ H1</button>
+          <button type="button" class="ctab" id="tabTick" onclick="setChartView('tick')">Tick สด</button>
+        </div>
+        <span id="chartRangeLbl" style="font-size:10.5px;color:var(--mut)">กำลังโหลดแท่งเทียน...</span>
+      </div>
+      <canvas id="sparkChart" width="480" height="110"></canvas>
+      <div class="meta" style="margin-top:3px">
+        <span id="tickInfo">แหล่งกราฟ: กำลังเชื่อมต่อ...</span>
+        <span id="srInfo">Pivot รับ: - | ต้าน: -</span>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="box"><small>ทิศทางหลัก (H1+5M)</small><b id="indTrend">-</b></div>
+      <div class="box"><small>RSI (5M / H1)</small><b id="indRsi">-</b></div>
+      <div class="box"><small>ATR (H1 / 5M)</small><b id="indAtr">-</b></div>
+    </div>
+
+    <div class="sub-lbl">
+      <span>🟡 3 จุดเข้าแนะนำ (แบ่งไม้ 30% / 35% / 35%)</span>
+      <span id="avgEntryLbl" style="color:var(--gold)">ราคาเฉลี่ยรวม 3 ไม้: -</span>
+    </div>
+    <div class="rec-grid">
+      <div id="boxE1" class="rec-box" style="border-color:var(--gold)">
+        <small>จุดเข้า 1 (30%)</small>
+        <b id="recE1">-</b>
+        <span id="recE1Note">ไม้แรก</span>
+        <button type="button" class="pick-btn" onclick="applyEntryLevel(0)">ใช้จุดเข้า 1</button>
+      </div>
+      <div id="boxE2" class="rec-box" style="border-color:var(--gold)">
+        <small>จุดเข้า 2 (35%)</small>
+        <b id="recE2">-</b>
+        <span id="recE2Note">ไม้สอง</span>
+        <button type="button" class="pick-btn" onclick="applyEntryLevel(1)">ใช้จุดเข้า 2</button>
+      </div>
+      <div id="boxE3" class="rec-box" style="border-color:var(--gold)">
+        <small>จุดเข้า 3 (35%)</small>
+        <b id="recE3">-</b>
+        <span id="recE3Note">ไม้สาม</span>
+        <button type="button" class="pick-btn" onclick="applyEntryLevel(2)">ใช้จุดเข้า 3</button>
+      </div>
+    </div>
+
+    <div class="sub-lbl">
+      <span id="tpSecLbl">🎯 จุดออกทำกำไร & 🛑 SL</span>
+      <span id="planRrLbl" style="color:var(--g)">เป้าเฉลี่ย: -</span>
+    </div>
+    <div class="rec-grid">
+      <div id="boxTp1" class="rec-box" style="border-color:var(--g)">
+        <small id="tp1Lbl">🎯 TP1 (40%)</small>
+        <b id="recTp1" class="g">-</b>
+        <span id="recTp1Rr">-</span>
+      </div>
+      <div id="boxTp2" class="rec-box" style="border-color:var(--g)">
+        <small id="tp2Lbl">🎯 TP2 (35%)</small>
+        <b id="recTp2" class="g">-</b>
+        <span id="recTp2Rr">-</span>
+      </div>
+      <div id="boxTp3" class="rec-box" style="border-color:var(--g)">
+        <small id="tp3Lbl">🎯 TP3 (25%)</small>
+        <b id="recTp3" class="g">-</b>
+        <span id="recTp3Rr">-</span>
+      </div>
+    </div>
+
+    <div class="rec-grid" style="margin-top:6px;grid-template-columns:1fr 1fr">
+      <div class="rec-box" style="border-color:var(--r)">
+        <small>🛑 จุดตัดขาดทุน (SL)</small>
+        <b id="recSl" class="r">-</b>
+        <span id="recSlDist">ระยะห่างจากจุดเข้า: -</span>
+      </div>
+      <div class="rec-box">
+        <small>⚖️ ทุนแนะนำ (ตามคะแนน & % เสี่ยง)</small>
+        <b id="recCap">-</b>
+        <span id="recCapSub">อิงระยะ SL แผนนี้</span>
+      </div>
+    </div>
+
+    <div id="aiReason" class="reason-box">กำลังดึงข้อมูลแท่งเทียน H1, 5M และราคาสดเพื่อวิเคราะห์ทิศทาง...</div>
+
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button id="applyPlanBtn" type="button" class="btn-sm btn-green" style="flex:1;padding:9px">✨ ใช้แผนเฉลี่ย 3 ไม้ + เป้าหลักทันที</button>
+      <button id="copyPlanBtn" type="button" class="btn-sm" style="padding:9px">📋 คัดลอกแผน</button>
+      <button id="reseedBtn" type="button" class="btn-sm" title="รีเฟรชข้อมูลกราฟและฟีดใหม่">🔄 ซ่อมแซมฟีด</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head">
+      <span class="sec-title">📰 ข่าวทองคำ & สภาวะตลาดเรียลไทม์</span>
+      <span id="newsSentBadge" class="sig-pill sig-wait">กำลังวิเคราะห์ข่าว...</span>
+    </div>
+
+    <div class="session-bar">
+      <span id="marketSession">🕒 ตลาด: กำลังตรวจสอบเวลาโลก...</span>
+      <span id="volWarning" style="font-weight:700;color:var(--gold)">-</span>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:8px">
+      <div class="box"><small>อารมณ์ข่าวทองคำ</small><b id="newsMood">-</b></div>
+      <div class="box"><small>แรงหนุนฝั่งซื้อ (Bull)</small><b id="newsBullCnt" class="g">0 ข่าว</b></div>
+      <div class="box"><small>แรงกดดันฝั่งขาย (Bear)</small><b id="newsBearCnt" class="r">0 ข่าว</b></div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:11.5px;font-weight:700;color:var(--mut)">พาดหัวข่าวทองคำ & เศรษฐกิจล่าสุด</span>
+      <button id="refreshNewsBtn" type="button" class="btn-sm" style="padding:3px 8px;font-size:11px">🔄 รีเฟรชข่าว</button>
+    </div>
+    <div id="newsList" class="news-list">
+      <div class="news-item" style="color:var(--mut)">⏳ กำลังดึงพาดหัวข่าวตลาดทองคำและตัวเลขเศรษฐกิจ...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <label style="margin:0">ราคาทองคำโลก (USD/oz)</label>
+      <button id="setEntBtn" type="button" class="btn-sm">📌 ล็อกราคาเข้าตรงนี้</button>
+    </div>
+    <input id="cur" type="number" inputmode="decimal" step="any" placeholder="กำลังดึงราคาสด..." style="margin-top:6px;font-weight:700">
+    <div class="meta">
+      <span id="feedStatus">⏳ กำลังเชื่อมต่อเซิร์ฟเวอร์ราคา...</span>
+      <span id="lastTime">-</span>
+    </div>
+    <div class="feed-pills" id="sourcePills">
+      <span class="fpill" id="srcSpot">XAU Spot: -</span>
+      <span class="fpill" id="srcBnc">Binance Gold: -</span>
+      <span class="fpill" id="srcCb">Coinbase Gold: -</span>
+    </div>
+
+    <div class="row" style="margin-top:6px">
+      <div>
+        <label>โหมดแหล่งราคาเรียลไทม์</label>
+        <select id="feedMode" style="padding:8px;font-size:13.5px">
+          <option value="auto">อัตโนมัติ (ผสาน 3 แหล่งแม่นยำสุด)</option>
+          <option value="spot">เฉพาะ XAU/USD Spot (Gold-API)</option>
+          <option value="tick">เฉพาะ Tick เร็ว 24/7 (Binance/Coinbase)</option>
+        </select>
+      </div>
+      <div>
+        <label>ชดเชยส่วนต่างโบรกเกอร์ (USD)</label>
+        <input id="brokerOffset" type="number" inputmode="decimal" step="any" value="0" style="padding:8px;font-size:13.5px" placeholder="เช่น +1.50 หรือ -0.80">
+      </div>
+    </div>
+
+    <div class="seg" style="margin-top:12px"><button id="bL" type="button" class="on">ซื้อ (Long)</button><button id="bS" type="button">ขาย (Short)</button></div>
+    <div class="row">
+      <div><label>ทุน (USD)</label><input id="cap" type="number" inputmode="decimal" step="any" value="10000"></div>
+      <div><label>ค่าธรรมเนียม/สเปรด % (ต่อข้าง)</label><input id="fee" type="number" inputmode="decimal" step="any" value="0.02"></div>
+    </div>
+    <div class="row">
+      <div><label>จุดเข้า (เว้นว่าง = ราคาปัจจุบัน)</label><input id="ent" type="number" inputmode="decimal" step="any" placeholder="ราคาเข้า"></div>
+      <div><label>ความเสี่ยงต่อไม้ (% ของทุน)</label><input id="riskPct" type="number" inputmode="decimal" step="any" value="1.5"></div>
+    </div>
+    <label>หน่วยของเป้า</label>
+    <div class="seg"><button id="mP" type="button" class="on">เปอร์เซ็นต์ %</button><button id="mA" type="button">จำนวนเงิน</button></div>
+    <div class="row">
+      <div><label>กำไรที่ต้องการ</label><input id="tp" type="number" inputmode="decimal" step="any" value="0.3"></div>
+      <div><label>ขาดทุนสูงสุดที่รับได้</label><input id="sl" type="number" inputmode="decimal" step="any" value="0.25"></div>
+    </div>
+    <div class="meta">
+      <span id="posSizeHint">ขนาดไม้แนะนำตามความเสี่ยง: -</span>
+      <button id="useRiskSizeBtn" type="button" class="btn-sm" style="padding:2px 7px;font-size:11px">ปรับทุนตามความเสี่ยง</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div class="box"><small>🟡 จุดเข้า</small><b id="oE">-</b></div>
+      <div class="box"><small>จำนวนที่ซื้อได้ (oz)</small><b id="oQ">-</b></div>
+      <div class="box"><small>🎯 จุดออกทำกำไร (หักค่าฟี)</small><b id="oT" class="g">-</b></div>
+      <div class="box"><small>🛑 จุดตัดขาดทุน (หักค่าฟี)</small><b id="oS" class="r">-</b></div>
+      <div class="box"><small>กำไรสุทธิเมื่อถึงเป้า</small><b id="oP" class="g">-</b></div>
+      <div class="box"><small>ขาดทุนสุทธิเมื่อชน SL</small><b id="oL" class="r">-</b></div>
+    </div>
+    <div class="box" style="margin-top:8px"><small>อัตราส่วนกำไรสุทธิ:เสี่ยง (Net R:R)</small><b id="oR">-</b></div>
+  </div>
+
+  <div class="card">
+    <div style="text-align:center;color:var(--mut);font-size:13px">กำไร/ขาดทุนสุทธิแบบเรียลไทม์ (หักค่าธรรมเนียมแล้ว)</div>
+    <div class="big" id="pnl">-</div>
+    <div class="bar"><div class="dot" id="dot" style="left:50%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut)"><span>SL</span><span>เข้า</span><span>TP</span></div>
+    <div class="st" id="st"></div>
+    <div class="note">การวิเคราะห์ทางเทคนิค ข่าวเศรษฐกิจ และคำนวณความเสี่ยงใช้เพื่อประกอบการตัดสินใจเท่านั้น ตลาดทองคำมีความผันผวนสูง ควรบริหารความเสี่ยงทุกครั้ง</div>
+  </div>
+</div>
+
+<script>
+var dir=1, mode='P', targetChoice='auto', effectiveStyle='short', isLive=true, lastPrice=0, smoothedPrice=0;
+var timer=null, klineTimer=null, newsTimer=null, isFetching=false, isKlinesFetching=false;
+var darkMode='auto', palette='gold', chartView='5m';
+var soundEnabled=true, audioCtx=null;
+var lastConfKey='', lastConfTime=0, confDismissed=false;
+var lastZoneKey='', lastZoneTime=0, zoneDismissed=false;
+var priceHistory = [];
+var candlesH1 = [];
+var candles5M = [];
+var newsState = { score: 0, bull: 0, bear: 0, items: [] };
+var latestPlan = null;
+var appStarted = false;
+var ADMIN_USER = 'adminalouis';
+var ADMIN_PASS = 'Alouis69';
+var USERS_KEY = 'goldcalc_users_v1';
+var SESSION_KEY = 'goldcalc_session_v1';
+var currentUser = null;
+var $=function(i){return document.getElementById(i)};
+var ids=['cur','cap','fee','ent','riskPct','tp','sl','feedMode','brokerOffset'];
+
+/* ================= AUTH & ADMIN USER MANAGEMENT ================= */
+function getUsers(){
+  try{
+    var raw = localStorage.getItem(USERS_KEY);
+    var arr = JSON.parse(raw || '[]');
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){
+    return [];
+  }
+}
+
+function setUsers(list){
+  try{
+    localStorage.setItem(USERS_KEY, JSON.stringify(list));
+  }catch(e){}
+}
+
+function getSessionUser(){
+  try{
+    var raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+    if(!raw) return null;
+    var s = JSON.parse(raw);
+    if(!s || !s.username) return null;
+    if(s.role === 'admin' && s.username === ADMIN_USER) return { username: ADMIN_USER, role: 'admin' };
+    var users = getUsers();
+    var found = users.find(function(u){ return u.username === s.username; });
+    if(!found || !isUserValid(found)) return null;
+    return { username: found.username, role: 'user' };
+  }catch(e){
+    return null;
+  }
+}
+
+function setSessionUser(userObj){
+  try{
+    if(userObj){
+      var val = JSON.stringify(userObj);
+      sessionStorage.setItem(SESSION_KEY, val);
+      localStorage.setItem(SESSION_KEY, val);
+    }else{
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY);
+    }
+  }catch(e){}
+}
+
+function isUserValid(u){
+  if(!u || u.status === 'disabled') return false;
+  if(u.expiry){
+    var expEnd = new Date(u.expiry + 'T23:59:59');
+    if(!isNaN(expEnd.getTime()) && Date.now() > expEnd.getTime()) return false;
+  }
+  return true;
+}
+
+function showLoginError(msg){
+  var el = $('loginError');
+  if(!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function clearLoginError(){
+  var el = $('loginError');
+  if(!el) return;
+  el.textContent = '';
+  el.style.display = 'none';
+}
+
+function renderAdminUsers(){
+  var list = getUsers();
+  $('userCountBadge').textContent = list.length + ' User';
+  var wrap = $('userList');
+  wrap.textContent = '';
+
+  if(!list.length){
+    var empty = document.createElement('div');
+    empty.className = 'note';
+    empty.textContent = 'ยังไม่มีบัญชีผู้ใช้งาน สามารถเพิ่ม User ใหม่ได้จากฟอร์มด้านบน';
+    wrap.appendChild(empty);
+    return;
+  }
+
+  list.forEach(function(u){
+    var row = document.createElement('div');
+    row.className = 'user-row';
+
+    var top = document.createElement('div');
+    top.className = 'user-row-top';
+
+    var nameSpan = document.createElement('span');
+    nameSpan.style.fontWeight = '700';
+    nameSpan.style.fontSize = '13px';
+    nameSpan.textContent = '👤 ' + u.username + ' • รหัส: ' + u.password;
+
+    var isExpired = false;
+    if(u.expiry){
+      var expEnd = new Date(u.expiry + 'T23:59:59');
+      if(!isNaN(expEnd.getTime()) && Date.now() > expEnd.getTime()) isExpired = true;
+    }
+
+    var badge = document.createElement('span');
+    var activeNow = (u.status !== 'disabled') && !isExpired;
+    badge.className = 'user-badge ' + (activeNow ? 'badge-active' : 'badge-disabled');
+    badge.textContent = u.status === 'disabled' ? 'ระงับ' : (isExpired ? 'หมดอายุ' : 'ใช้งานได้');
+
+    top.appendChild(nameSpan);
+    top.appendChild(badge);
+
+    var info = document.createElement('div');
+    info.className = 'meta';
+    info.style.marginTop = '3px';
+    info.textContent = 'หมดอายุ: ' + (u.expiry || 'ไม่จำกัด');
+
+    var acts = document.createElement('div');
+    acts.className = 'user-acts';
+
+    var editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'btn-sm';
+    editBtn.textContent = '✏️ แก้ไข';
+    editBtn.onclick = function(){
+      $('editOrigUsername').value = u.username;
+      $('admUsername').value = u.username;
+      $('admPassword').value = u.password;
+      $('admStatus').value = u.status || 'active';
+      $('admExpiry').value = u.expiry || '';
+      $('admSaveBtn').textContent = '💾 บันทึกการแก้ไข';
+      $('admSaveBtn').className = 'btn-sm btn-gold';
+      $('admCancelEditBtn').style.display = 'inline-block';
+      $('admUsername').focus();
+    };
+
+    var toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'btn-sm';
+    toggleBtn.textContent = (u.status === 'disabled') ? '✅ เปิดใช้' : '⛔ ระงับ';
+    toggleBtn.onclick = function(){
+      var nextList = getUsers().map(function(item){
+        if(item.username === u.username){
+          item.status = (item.status === 'disabled') ? 'active' : 'disabled';
+        }
+        return item;
+      });
+      setUsers(nextList);
+      renderAdminUsers();
+    };
+
+    var delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn-sm btn-red';
+    delBtn.textContent = '🗑️ ลบ';
+    delBtn.onclick = function(){
+      if(!confirm('ยืนยันลบผู้ใช้งาน "' + u.username + '" ?')) return;
+      var nextList = getUsers().filter(function(item){ return item.username !== u.username; });
+      setUsers(nextList);
+      if($('editOrigUsername').value === u.username) resetUserForm();
+      renderAdminUsers();
+    };
+
+    acts.appendChild(editBtn);
+    acts.appendChild(toggleBtn);
+    acts.appendChild(delBtn);
+
+    row.appendChild(top);
+    row.appendChild(info);
+    row.appendChild(acts);
+    wrap.appendChild(row);
+  });
+}
+
+function resetUserForm(){
+  $('editOrigUsername').value = '';
+  $('admUsername').value = '';
+  $('admPassword').value = '';
+  $('admStatus').value = 'active';
+  $('admExpiry').value = '';
+  $('admSaveBtn').textContent = '➕ เพิ่ม User';
+  $('admSaveBtn').className = 'btn-sm btn-green';
+  $('admCancelEditBtn').style.display = 'none';
+}
+
+function applyAuthState(userObj){
+  currentUser = userObj;
+  if(!userObj){
+    $('loginScreen').style.display = 'block';
+    $('appContent').style.display = 'none';
+    $('adminCard').style.display = 'none';
+    clearInterval(timer);
+    clearInterval(klineTimer);
+    clearInterval(newsTimer);
+    return;
+  }
+
+  clearLoginError();
+  $('loginScreen').style.display = 'none';
+  $('appContent').style.display = 'block';
+  $('currentUserBadge').textContent = (userObj.role === 'admin' ? '👑 ' : '👤 ') + userObj.username;
+
+  if(userObj.role === 'admin'){
+    $('adminCard').style.display = 'block';
+    resetUserForm();
+    renderAdminUsers();
+  }else{
+    $('adminCard').style.display = 'none';
+  }
+
+  if(!appStarted){
+    appStarted = true;
+    load();
+    updateMarketSession();
+    if(priceHistory.length > 0) analyzeMarket(priceHistory[priceHistory.length - 1]);
+    calc();
+    fetchLiveGold();
+    refreshAllKlines();
+    fetchGoldNews();
+    startTimers();
+  }else{
+    if(isLive){
+      fetchLiveGold();
+      refreshAllKlines();
+      startTimers();
+    }
+  }
+}
+
+/* ================= SOUND & BLINKING ALERT ENGINE ================= */
+function ensureAudioContext(){
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return null;
+  if(!audioCtx) audioCtx = new Ctx();
+  if(audioCtx.state === 'suspended'){
+    audioCtx.resume().catch(function(){});
+  }
+  return audioCtx;
+}
+
+function playTone(freq, startOffset, duration, type, gainPeak){
+  var ctx = ensureAudioContext();
+  if(!ctx) return;
+  var now = ctx.currentTime + (startOffset || 0);
+  var osc = ctx.createOscillator();
+  var gain = ctx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(gainPeak || 0.16, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.03);
+}
+
+function playSignalSound(side){
+  if(!soundEnabled) return;
+  if(side === 1){
+    playTone(659.25, 0.00, 0.16, 'triangle', 0.18);
+    playTone(880.00, 0.16, 0.24, 'triangle', 0.20);
+  } else {
+    playTone(587.33, 0.00, 0.16, 'sawtooth', 0.12);
+    playTone(440.00, 0.16, 0.25, 'sawtooth', 0.14);
+  }
+}
+
+function playZoneSound(kind){
+  if(!soundEnabled) return;
+  if(kind === 'entry'){
+    playTone(783.99, 0.00, 0.13, 'sine', 0.16);
+    playTone(783.99, 0.15, 0.15, 'sine', 0.18);
+  } else {
+    playTone(523.25, 0.00, 0.12, 'triangle', 0.16);
+    playTone(659.25, 0.12, 0.12, 'triangle', 0.17);
+    playTone(1046.50, 0.24, 0.22, 'triangle', 0.19);
+  }
+}
+
+function updateSoundButtonUI(){
+  var btn = $('toggleSoundBtn');
+  if(!btn) return;
+  btn.textContent = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+  btn.classList.toggle('btn-sound-on', soundEnabled);
+}
+
+function getMinScoreThreshold(){
+  var v = parseInt($('minScoreSel') ? $('minScoreSel').value : '72', 10);
+  return isFinite(v) ? v : 72;
+}
+
+function getSizeScaleFactor(score, threshold){
+  if(score >= threshold) return 1;
+  var ratio = Math.max(0.25, Math.min(0.85, score / Math.max(50, threshold)));
+  return Math.round(ratio * 20) / 20;
+}
+
+function triggerConfluenceAlert(alignedSide, score, threshold, plan){
+  var bar = $('confluenceAlertBar');
+  var txtEl = $('confluenceAlertText');
+  var isConfluence = (alignedSide === 1 || alignedSide === -1) && score >= threshold;
+
+  if(!isConfluence){
+    lastConfKey = '';
+    bar.className = 'alert-banner';
+    return;
+  }
+
+  var sideLabel = alignedSide === 1 ? 'BUY ตามเกณฑ์ (H1+5M)' : 'SELL ตามเกณฑ์ (H1+5M)';
+  var msg = '🚨 ' + sideLabel + ' (' + score + '% ≥ ' + threshold + '%) | เข้าเฉลี่ย ' + f(plan.avgEntry) + ' • TP2 ' + f(plan.tp2) + ' • SL ' + f(plan.sl);
+
+  if(!confDismissed){
+    bar.className = 'alert-banner ' + (alignedSide === 1 ? 'show-buy' : 'show-sell');
+    txtEl.textContent = msg;
+  }
+
+  var key = alignedSide + '_' + threshold + '_' + (score >= 85 ? 'HIGH' : 'STD');
+  var now = Date.now();
+  if(key !== lastConfKey || (now - lastConfTime) > 60000){
+    lastConfKey = key;
+    lastConfTime = now;
+    confDismissed = false;
+    bar.className = 'alert-banner ' + (alignedSide === 1 ? 'show-buy' : 'show-sell');
+    txtEl.textContent = msg;
+    playSignalSound(alignedSide);
+  }
+}
+
+function checkEntryAndTpProximity(cur, plan){
+  var zoneBar = $('zoneAlertBar');
+  var zoneTxt = $('zoneAlertText');
+  var statusEl = $('alertStatusText');
+
+  ['boxE1','boxE2','boxE3','boxTp1','boxTp2','boxTp3'].forEach(function(id){
+    var el = $(id);
+    if(el) el.classList.remove('near-hit');
+  });
+
+  if(!plan || !(cur > 500)){
+    zoneBar.className = 'alert-banner';
+    return;
+  }
+
+  var prox = parseFloat($('proxZoneSel') ? $('proxZoneSel').value : '1.0') || 1.0;
+
+  var targets = [
+    { key: 'E1', boxId: 'boxE1', kind: 'entry', price: plan.e1, label: 'จุดเข้า 1 (30%)', action: 'เตรียมเข้าไม้แรก' },
+    { key: 'E2', boxId: 'boxE2', kind: 'entry', price: plan.e2, label: 'จุดเข้า 2 (35%)', action: 'เตรียมเข้าไม้สอง' },
+    { key: 'E3', boxId: 'boxE3', kind: 'entry', price: plan.e3, label: 'จุดเข้า 3 (35%)', action: 'เตรียมเข้าไม้สาม' },
+    { key: 'TP1', boxId: 'boxTp1', kind: 'tp', price: plan.tp1, label: 'TP1 (40%)', action: 'เตรียมแบ่งปิดกำไร TP1' },
+    { key: 'TP2', boxId: 'boxTp2', kind: 'tp', price: plan.tp2, label: 'TP2 (35%)', action: 'เตรียมแบ่งปิดกำไร TP2' },
+    { key: 'TP3', boxId: 'boxTp3', kind: 'tp', price: plan.tp3, label: 'TP3 (25%)', action: 'เตรียมปิดกำไรไม้สุดท้าย TP3' }
+  ];
+
+  var nearest = null;
+  targets.forEach(function(t){
+    var diff = Math.abs(cur - t.price);
+    if(diff <= prox){
+      var boxEl = $(t.boxId);
+      if(boxEl) boxEl.classList.add('near-hit');
+      if(!nearest || diff < nearest.diff){
+        nearest = { item: t, diff: diff };
+      }
+    }
+  });
+
+  if(!nearest){
+    lastZoneKey = '';
+    zoneBar.className = 'alert-banner';
+    statusEl.textContent = '🔔 เฝ้าโซน ±' + f(prox) + ' USD (จุดเข้า 1-3 & TP1-3)';
+    return;
+  }
+
+  var item = nearest.item;
+  var distPts = Math.round(nearest.diff * 100);
+  var icon = item.kind === 'entry' ? '🟡' : '🎯';
+  var msg = icon + ' ราคาใกล้ ' + item.label + ' (' + f(item.price) + ') ห่าง ~' + distPts + ' จุด • ' + item.action;
+  statusEl.textContent = icon + ' ใกล้ ' + item.key + ' (~' + distPts + ' จุด)';
+
+  if(!zoneDismissed){
+    zoneBar.className = 'alert-banner ' + (item.kind === 'entry' ? 'show-entry' : 'show-tp');
+    zoneTxt.textContent = msg;
+  }
+
+  var zKey = item.key + '_' + plan.side;
+  var now = Date.now();
+  if(zKey !== lastZoneKey || (now - lastZoneTime) > 45000){
+    lastZoneKey = zKey;
+    lastZoneTime = now;
+    zoneDismissed = false;
+    zoneBar.className = 'alert-banner ' + (item.kind === 'entry' ? 'show-entry' : 'show-tp');
+    zoneTxt.textContent = msg;
+    playZoneSound(item.kind);
+  }
+}
+
+/* ================= THEME & CHART VIEW ================= */
+function getAccentHex(){
+  var styles = getComputedStyle(document.documentElement);
+  return (styles.getPropertyValue('--gold') || '#b8860b').trim();
+}
+
+function applyTheme(){
+  var html = document.documentElement;
+  html.setAttribute('data-palette', palette);
+  if($('paletteSel')) $('paletteSel').value = palette;
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var activeDark = darkMode === 'dark' || (darkMode === 'auto' && prefersDark);
+  html.classList.toggle('is-dark', activeDark);
+  var btn = $('darkBtn');
+  if(btn){
+    if(darkMode === 'auto') btn.textContent = '🌗 อัตโนมัติ';
+    else if(darkMode === 'dark') btn.textContent = '🌙 มืด';
+    else btn.textContent = '☀️ สว่าง';
+  }
+  renderActiveChart();
+}
+
+function cycleDarkMode(){
+  if(darkMode === 'auto') darkMode = 'dark';
+  else if(darkMode === 'dark') darkMode = 'light';
+  else darkMode = 'auto';
+  applyTheme();
+  save();
+}
+
+function setChartView(v){
+  chartView = v;
+  ['5m','1h','tick'].forEach(function(k){
+    var el = $('tab' + (k==='5m'?'5m':(k==='1h'?'1h':'Tick')));
+    if(el) el.classList.toggle('on', k === v);
+  });
+  renderActiveChart();
+}
+
+function resolveEffectiveStyle(atrH1){
+  if(targetChoice === 'short' || targetChoice === 'long') return targetChoice;
+  return atrH1 >= 5.5 ? 'long' : 'short';
+}
+
+function syncTargetModeUI(atrH1){
+  var val = atrH1 == null ? 4.5 : atrH1;
+  var resolved = resolveEffectiveStyle(val);
+  effectiveStyle = resolved;
+  var isShort = resolved === 'short';
+
+  $('tAuto').classList.toggle('on', targetChoice === 'auto');
+  $('tShort').classList.toggle('on', targetChoice === 'short');
+  $('tLong').classList.toggle('on', targetChoice === 'long');
+
+  $('analyzerTitle').textContent = targetChoice === 'auto'
+    ? '📊 วิเคราะห์ MTF H1+5M (ATR ออโต้: ' + (isShort ? 'สั้น 300–500' : 'ยาว 500–1,000') + ')'
+    : (isShort ? '📊 วิเคราะห์ MTF H1+5M (เก็บสั้น 300–500 จุด)' : '📊 วิเคราะห์ MTF H1+5M (เก็บยาว 500–1,000 จุด)');
+
+  $('atrSwitchStatus').textContent = targetChoice === 'auto'
+    ? '🤖 ออโต้เลือก: ' + (isShort ? 'สั้น 300–500 จุด (ATR H1 ' + f(val) + ' < 5.50)' : 'ยาว 500–1,000 จุด (ATR H1 ' + f(val) + ' ≥ 5.50)')
+    : '📌 ล็อกโหมดด้วยตนเอง: ' + (isShort ? 'เก็บสั้น 300–500 จุด' : 'เก็บยาว 500–1,000 จุด');
+
+  $('tpSecLbl').textContent = isShort
+    ? '🎯 จุดออกทำกำไรระยะสั้น (300–500 จุด) & 🛑 SL'
+    : '🎯 จุดออกทำกำไรระยะยาว (500–1,000 จุด) & 🛑 SL';
+  $('tp1Lbl').textContent = isShort ? '🎯 TP1 ~300 จุด (40%)' : '🎯 TP1 ~500 จุด (40%)';
+  $('tp2Lbl').textContent = isShort ? '🎯 TP2 ~400 จุด (35%)' : '🎯 TP2 ~750 จุด (35%)';
+  $('tp3Lbl').textContent = isShort ? '🎯 TP3 ~500 จุด (25%)' : '🎯 TP3 ~1,000 จุด (25%)';
+}
+
+function setTargetChoice(choice){
+  targetChoice = ['auto','short','long'].indexOf(choice) !== -1 ? choice : 'auto';
+  var cVal = parseFloat($('cur').value);
+  if(cVal > 500) analyzeMarket(cVal);
+  else syncTargetModeUI(4.5);
+  save();
+}
+
+function numVal(id, fallback){
+  var v = parseFloat($(id).value);
+  return isFinite(v) ? v : (fallback || 0);
+}
+
+function f(x,d){return isFinite(x)?x.toLocaleString('th-TH',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d}):'-'}
+function seg(a,b,on){$(a).classList.toggle('on',on);$(b).classList.toggle('on',!on)}
+
+function save(){
+  try{
+    var o={
+      dir:dir, mode:mode, targetChoice:targetChoice, darkMode:darkMode, palette:palette,
+      soundEnabled:soundEnabled,
+      minScore: $('minScoreSel') ? $('minScoreSel').value : '72',
+      proxZone: $('proxZoneSel') ? $('proxZoneSel').value : '1.0',
+      strictH1: $('strictH1') ? $('strictH1').checked : true,
+      priceHistory:priceHistory.slice(-100)
+    };
+    ids.forEach(function(i){if(i!=='cur')o[i]=$(i).value});
+    localStorage.setItem('goldcalc_v9_pro',JSON.stringify(o));
+  }catch(e){}
+}
+
+function load(){
+  try{
+    var raw = localStorage.getItem('goldcalc_v9_pro') || localStorage.getItem('goldcalc_v8') || localStorage.getItem('goldcalc_v7');
+    var o = JSON.parse(raw || 'null');
+    if(o){
+      dir = o.dir === -1 ? -1 : 1;
+      mode = o.mode === 'A' ? 'A' : 'P';
+      if(['auto','short','long'].indexOf(o.targetChoice) !== -1) targetChoice = o.targetChoice;
+      if(['auto','dark','light'].indexOf(o.darkMode) !== -1) darkMode = o.darkMode;
+      if(['gold','emerald','sapphire','rose'].indexOf(o.palette) !== -1) palette = o.palette;
+      if(typeof o.soundEnabled === 'boolean') soundEnabled = o.soundEnabled;
+      if(o.minScore && $('minScoreSel')) $('minScoreSel').value = o.minScore;
+      if(o.proxZone && $('proxZoneSel')) $('proxZoneSel').value = o.proxZone;
+      if(typeof o.strictH1 === 'boolean' && $('strictH1')) $('strictH1').checked = o.strictH1;
+      if(Array.isArray(o.priceHistory)){
+        priceHistory = o.priceHistory.filter(function(n){return typeof n === 'number' && isFinite(n) && n > 500;}).slice(-100);
+      }
+      ids.forEach(function(i){if(i!=='cur' && o[i]!=null)$(i).value=o[i]});
+    }
+  }catch(e){}
+  seg('bL','bS',dir==1); seg('mP','mA',mode=='P');
+  updateSoundButtonUI();
+  syncTargetModeUI(4.5);
+  applyTheme();
+}
+
+/* ================= TECHNICAL INDICATORS + PIVOT STRUCTURE ================= */
+function calcEMASeries(arr, period){
+  if(!arr.length) return [];
+  var k = 2 / (period + 1);
+  var out = [arr[0]];
+  for(var i=1; i<arr.length; i++){
+    out.push(arr[i] * k + out[i-1] * (1 - k));
+  }
+  return out;
+}
+
+function calcEMA(arr, period){
+  var s = calcEMASeries(arr, period);
+  return s.length ? s[s.length - 1] : 0;
+}
+
+function calcMACD(closes){
+  if(closes.length < 26) return { macd: 0, signal: 0, hist: 0, prevHist: 0 };
+  var ema12 = calcEMASeries(closes, 12);
+  var ema26 = calcEMASeries(closes, 26);
+  var macdLine = [];
+  for(var i=0; i<closes.length; i++){
+    macdLine.push(ema12[i] - ema26[i]);
+  }
+  var sigLine = calcEMASeries(macdLine, 9);
+  var n = macdLine.length - 1;
+  var m = macdLine[n], s = sigLine[n];
+  var pm = macdLine[n-1], ps = sigLine[n-1];
+  return { macd: m, signal: s, hist: m - s, prevHist: pm - ps };
+}
+
+function calcRSI(arr, period){
+  if(arr.length < period + 1) return 50;
+  var gains = 0, losses = 0;
+  for(var i=1; i<=period; i++){
+    var diff = arr[i] - arr[i-1];
+    if(diff >= 0) gains += diff;
+    else losses -= diff;
+  }
+  var avgGain = gains / period;
+  var avgLoss = losses / period;
+  for(var j=period+1; j<arr.length; j++){
+    var d = arr[j] - arr[j-1];
+    var g = d > 0 ? d : 0;
+    var l = d < 0 ? -d : 0;
+    avgGain = (avgGain * (period - 1) + g) / period;
+    avgLoss = (avgLoss * (period - 1) + l) / period;
+  }
+  if(avgLoss === 0) return avgGain === 0 ? 50 : 100;
+  var rs = avgGain / avgLoss;
+  return 100 - (100 / (1 + rs));
+}
+
+function calcCandleATR(candles, period){
+  if(!candles || candles.length < 3) return 4.5;
+  var trs = [];
+  for(var i=1; i<candles.length; i++){
+    var h = candles[i].h, l = candles[i].l, pc = candles[i-1].c;
+    trs.push(Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc)));
+  }
+  var slice = trs.slice(-period);
+  return slice.reduce(function(a,b){return a+b}, 0) / slice.length;
+}
+
+function extractPivotLevels(candles, offset){
+  var len = candles.length;
+  var swingHighs = [], swingLows = [];
+  for(var i=2; i<len-2; i++){
+    var h = candles[i].h + offset;
+    var l = candles[i].l + offset;
+    if(h > candles[i-1].h+offset && h > candles[i-2].h+offset && h >= candles[i+1].h+offset && h >= candles[i+2].h+offset){
+      swingHighs.push(h);
+    }
+    if(l < candles[i-1].l+offset && l < candles[i-2].l+offset && l <= candles[i+1].l+offset && l <= candles[i+2].l+offset){
+      swingLows.push(l);
+    }
+  }
+  var recentLows = candles.slice(-Math.min(24, len)).map(function(c){return c.l + offset;});
+  var recentHighs = candles.slice(-Math.min(24, len)).map(function(c){return c.h + offset;});
+  var sup = swingLows.length ? swingLows[swingLows.length - 1] : Math.min.apply(null, recentLows);
+  var res = swingHighs.length ? swingHighs[swingHighs.length - 1] : Math.max.apply(null, recentHighs);
+
+  var structUp = swingHighs.length >= 2 && swingLows.length >= 2 &&
+    swingHighs[swingHighs.length-1] >= swingHighs[swingHighs.length-2] &&
+    swingLows[swingLows.length-1] >= swingLows[swingLows.length-2];
+
+  var structDn = swingHighs.length >= 2 && swingLows.length >= 2 &&
+    swingHighs[swingHighs.length-1] <= swingHighs[swingHighs.length-2] &&
+    swingLows[swingLows.length-1] <= swingLows[swingLows.length-2];
+
+  return { sup: sup, res: res, structDir: structUp ? 1 : (structDn ? -1 : 0) };
+}
+
+function analyzeTimeframe(candles, fallbackPrice, defaultAtr){
+  var offset = numVal('brokerOffset', 0);
+  if(!candles || candles.length < 20){
+    var p = fallbackPrice || 0;
+    return {
+      ready: false, trend: 0, strong: false, label: 'รอแท่งเทียน',
+      ema20: p, ema50: p, rsi: 50, macdHist: 0, macdRising: false,
+      atr: defaultAtr, sup: p - defaultAtr, res: p + defaultAtr, structDir: 0, lastClose: p
+    };
+  }
+  var closes = candles.map(function(c){ return c.c + offset; });
+  var lastClose = closes[closes.length - 1];
+  var ema20 = calcEMA(closes, 20);
+  var ema50 = calcEMA(closes, 50);
+  var rsi = calcRSI(closes, 14);
+  var macd = calcMACD(closes);
+  var atr = calcCandleATR(candles, 14);
+  var piv = extractPivotLevels(candles, offset);
+
+  var bullScore = 0, bearScore = 0;
+  if(ema20 > ema50) bullScore += 2; else if(ema20 < ema50) bearScore += 2;
+  if(lastClose > ema20) bullScore += 1; else if(lastClose < ema20) bearScore += 1;
+  if(macd.hist > 0 && macd.hist >= macd.prevHist * 0.8) bullScore += 1.5;
+  else if(macd.hist < 0 && macd.hist <= macd.prevHist * 0.8) bearScore += 1.5;
+  if(rsi >= 50 && rsi <= 72) bullScore += 1;
+  else if(rsi <= 50 && rsi >= 28) bearScore += 1;
+  if(piv.structDir === 1) bullScore += 1.5;
+  else if(piv.structDir === -1) bearScore += 1.5;
+
+  var trend = 0, label = 'ไซด์เวย์';
+  if(bullScore >= 5 && rsi < 74){ trend = 1; label = 'ขาขึ้นแกร่ง'; }
+  else if(bearScore >= 5 && rsi > 26){ trend = -1; label = 'ขาลงแกร่ง'; }
+  else if(bullScore >= 3.5 && bullScore > bearScore + 1){ trend = 1; label = 'เอียงขึ้น'; }
+  else if(bearScore >= 3.5 && bearScore > bullScore + 1){ trend = -1; label = 'เอียงลง'; }
+
+  return {
+    ready: true,
+    trend: trend,
+    strong: (bullScore >= 5 || bearScore >= 5),
+    label: label,
+    ema20: ema20,
+    ema50: ema50,
+    rsi: rsi,
+    macdHist: macd.hist,
+    macdRising: macd.hist > macd.prevHist,
+    atr: atr,
+    sup: piv.sup,
+    res: piv.res,
+    structDir: piv.structDir,
+    lastClose: lastClose
+  };
+}
+
+/* ================= REALTIME KLINES (MULTI-ENDPOINT FAILOVER) ================= */
+async function fetchCandles(interval, limit){
+  var t = Date.now();
+  var urls = [
+    'https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=' + interval + '&limit=' + limit + '&_=' + t,
+    'https://api1.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=' + interval + '&limit=' + limit + '&_=' + t,
+    'https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=' + interval + '&limit=' + limit + '&_=' + t
+  ];
+  for(var u=0; u<urls.length; u++){
+    try{
+      var data = await fetchWithTimeout(urls[u], 3500);
+      if(Array.isArray(data) && data.length >= 20){
+        var parsed = data.map(function(k){
+          return {
+            t: k[0],
+            o: parseFloat(k[1]),
+            h: parseFloat(k[2]),
+            l: parseFloat(k[3]),
+            c: parseFloat(k[4])
+          };
+        }).filter(function(c){ return isFinite(c.c) && c.c > 500 && c.h >= c.l; });
+        if(parsed.length >= 20) return parsed;
+      }
+    }catch(e){}
+  }
+  return null;
+}
+
+async function refreshAllKlines(){
+  if(!currentUser || isKlinesFetching) return;
+  isKlinesFetching = true;
+  try{
+    var res = await Promise.all([
+      fetchCandles('1h', 80),
+      fetchCandles('5m', 80)
+    ]);
+    if(res[0] && res[0].length) candlesH1 = res[0];
+    if(res[1] && res[1].length) candles5M = res[1];
+    var cVal = parseFloat($('cur').value);
+    if(cVal > 500){
+      analyzeMarket(cVal);
+    } else if(candles5M.length){
+      var lastC = Number((candles5M[candles5M.length - 1].c + numVal('brokerOffset', 0)).toFixed(2));
+      $('cur').value = lastC.toFixed(2);
+      analyzeMarket(lastC);
+      calc();
+    }
+  } finally {
+    isKlinesFetching = false;
+  }
+}
+
+/* ================= CHART RENDERING ================= */
+function renderActiveChart(){
+  var canvas = $('sparkChart');
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  var offset = numVal('brokerOffset', 0);
+  var accent = getAccentHex();
+  var rec = latestPlan;
+
+  if(chartView === 'tick' || (chartView === '5m' && !candles5M.length) || (chartView === '1h' && !candlesH1.length)){
+    var arr = priceHistory;
+    $('chartRangeLbl').textContent = 'Tick สด (' + arr.length + ' จุด)';
+    if(arr.length < 2) return;
+    var vals = arr.slice();
+    if(rec) vals.push(rec.e1, rec.e3, rec.tp1, rec.tp2, rec.sl);
+    vals = vals.filter(function(v){return isFinite(v) && v > 0;});
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var pad = (max - min) * 0.14 || 1;
+    min -= pad; max += pad;
+    var yOf = function(v){ return h - ((v - min) / (max - min)) * h; };
+
+    drawLevelsOnCanvas(ctx, w, yOf, rec, accent);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    arr.forEach(function(p, idx){
+      var x = (idx / (arr.length - 1)) * w;
+      var y = yOf(p);
+      if(idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    return;
+  }
+
+  var srcCandles = (chartView === '1h' ? candlesH1 : candles5M).slice(-45);
+  $('chartRangeLbl').textContent = (chartView === '1h' ? 'แท่งเทียน H1' : 'แท่งเทียน 5M') + ' (' + srcCandles.length + ' แท่ง)';
+
+  var lows = srcCandles.map(function(c){ return c.l + offset; });
+  var highs = srcCandles.map(function(c){ return c.h + offset; });
+  var closes = srcCandles.map(function(c){ return c.c + offset; });
+  var allVals = lows.concat(highs);
+  if(rec && chartView === '5m') allVals.push(rec.e1, rec.e3, rec.tp1, rec.sl);
+  var cMin = Math.min.apply(null, allVals);
+  var cMax = Math.max.apply(null, allVals);
+  var cPad = (cMax - cMin) * 0.12 || 1;
+  cMin -= cPad; cMax += cPad;
+  var yFn = function(v){ return h - ((v - cMin) / (cMax - cMin)) * h; };
+
+  if(chartView === '5m') drawLevelsOnCanvas(ctx, w, yFn, rec, accent);
+
+  var ema20Series = calcEMASeries(closes, 20);
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ema20Series.forEach(function(val, i){
+    var x = ((i + 0.5) / srcCandles.length) * w;
+    var y = yFn(val);
+    if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  var stepW = w / srcCandles.length;
+  var bodyW = Math.max(3, stepW * 0.62);
+  srcCandles.forEach(function(c, idx){
+    var o = c.o + offset, cl = c.c + offset, hi = c.h + offset, lo = c.l + offset;
+    var xCenter = (idx + 0.5) * stepW;
+    var isUp = cl >= o;
+    ctx.strokeStyle = isUp ? '#168a45' : '#c62828';
+    ctx.fillStyle = isUp ? '#168a45' : '#c62828';
+    ctx.lineWidth = 1.1;
+
+    ctx.beginPath();
+    ctx.moveTo(xCenter, yFn(hi));
+    ctx.lineTo(xCenter, yFn(lo));
+    ctx.stroke();
+
+    var topY = yFn(Math.max(o, cl));
+    var botY = yFn(Math.min(o, cl));
+    var barH = Math.max(1.5, botY - topY);
+    ctx.fillRect(xCenter - bodyW / 2, topY, bodyW, barH);
+  });
+}
+
+function drawLevelsOnCanvas(ctx, w, yOf, rec, accent){
+  if(!rec) return;
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#168a45';
+  [rec.tp1, rec.tp2, rec.tp3].forEach(function(tpVal){
+    var y = yOf(tpVal);
+    if(y >= 0 && y <= 110){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  });
+  ctx.strokeStyle = '#c62828';
+  var ySl = yOf(rec.sl);
+  if(ySl >= 0 && ySl <= 110){ ctx.beginPath(); ctx.moveTo(0, ySl); ctx.lineTo(w, ySl); ctx.stroke(); }
+  ctx.strokeStyle = accent;
+  [rec.e1, rec.e2, rec.e3].forEach(function(eVal){
+    var yE = yOf(eVal);
+    if(yE >= 0 && yE <= 110){ ctx.beginPath(); ctx.moveTo(0, yE); ctx.lineTo(w, yE); ctx.stroke(); }
+  });
+  ctx.restore();
+}
+
+function renderChecks(items){
+  var el = $('confChecks');
+  el.textContent = '';
+  items.forEach(function(it){
+    var div = document.createElement('div');
+    div.className = it.ok ? 'chk-ok' : 'chk-no';
+    div.textContent = (it.ok ? '✓ ' : '• ') + it.label;
+    el.appendChild(div);
+  });
+}
+
+function buildThreeTierLevels(side, cur, ema5m, sup5m, res5m, supH1, resH1, atrH1, atr5m, feeBuffer, style){
+  var weights = [0.30, 0.35, 0.35];
+  var e1, e2, e3, sl, tp1, tp2, tp3;
+  var isShort = style === 'short';
+
+  var d1, d2, d3;
+  if(isShort){
+    d1 = Math.max(2.8, Math.min(3.6, 3.0 + (atrH1 - 4.5) * 0.08));
+    d2 = Math.max(d1 + 0.8, Math.min(4.4, 4.0 + (atrH1 - 4.5) * 0.10));
+    d3 = Math.max(d2 + 0.8, Math.min(5.5, 5.0 + (atrH1 - 4.5) * 0.12));
+  } else {
+    d1 = Math.max(4.5, Math.min(6.0, 5.0 + (atrH1 - 5.0) * 0.12));
+    d2 = Math.max(d1 + 2.0, Math.min(8.5, 7.5 + (atrH1 - 5.0) * 0.16));
+    d3 = Math.max(d2 + 2.0, Math.min(11.0, 10.0 + (atrH1 - 5.0) * 0.20));
+  }
+
+  var stepUnit = Math.max(0.7, Math.min(isShort ? 2.1 : 3.6, atr5m * 0.80));
+
+  if(side === 1){
+    var anchorBuy = Math.min(cur, Math.max(sup5m + 0.25, (cur * 0.45 + ema5m * 0.55)));
+    e1 = Number(anchorBuy.toFixed(2));
+    e3 = Number(Math.max(sup5m - 0.5, e1 - stepUnit * 2).toFixed(2));
+    if(e3 >= e1 - 0.4) e3 = Number((e1 - (isShort ? 1.1 : 1.8)).toFixed(2));
+    e2 = Number(((e1 + e3) * 0.5).toFixed(2));
+
+    var avgE = e1 * weights[0] + e2 * weights[1] + e3 * weights[2];
+    var slDistLong = isShort
+      ? Math.max(2.8, Math.min(4.8, atrH1 * 0.65))
+      : Math.max(4.5, Math.min(7.8, atrH1 * 0.90));
+    sl = Math.min(e3 - 0.9, Math.max(supH1 - 1.5, avgE - slDistLong));
+    if(sl >= e3) sl = e3 - 1.2;
+
+    tp1 = avgE + d1 + feeBuffer;
+    tp2 = avgE + d2 + feeBuffer;
+    tp3 = avgE + d3 + feeBuffer;
+  } else {
+    var anchorSell = Math.max(cur, Math.min(res5m - 0.25, (cur * 0.45 + ema5m * 0.55)));
+    e1 = Number(anchorSell.toFixed(2));
+    e3 = Number(Math.min(res5m + 0.5, e1 + stepUnit * 2).toFixed(2));
+    if(e3 <= e1 + 0.4) e3 = Number((e1 + (isShort ? 1.1 : 1.8)).toFixed(2));
+    e2 = Number(((e1 + e3) * 0.5).toFixed(2));
+
+    var avgES = e1 * weights[0] + e2 * weights[1] + e3 * weights[2];
+    var slDistShort = isShort
+      ? Math.max(2.8, Math.min(4.8, atrH1 * 0.65))
+      : Math.max(4.5, Math.min(7.8, atrH1 * 0.90));
+    sl = Math.max(e3 + 0.9, Math.min(resH1 + 1.5, avgES + slDistShort));
+    if(sl <= e3) sl = e3 + 1.2;
+
+    tp1 = avgES - d1 - feeBuffer;
+    tp2 = avgES - d2 - feeBuffer;
+    tp3 = avgES - d3 - feeBuffer;
+  }
+
+  return {
+    e1: Number(e1.toFixed(2)), e2: Number(e2.toFixed(2)), e3: Number(e3.toFixed(2)),
+    tp1: Number(tp1.toFixed(2)), tp2: Number(tp2.toFixed(2)), tp3: Number(tp3.toFixed(2)),
+    sl: Number(sl.toFixed(2))
+  };
+}
+
+function analyzeMarket(cur){
+  if(!(cur > 500)) return;
+  if(priceHistory.length === 0 || priceHistory[priceHistory.length - 1] !== cur){
+    priceHistory.push(cur);
+    if(priceHistory.length > 100) priceHistory.shift();
+  }
+
+  var h1 = analyzeTimeframe(candlesH1, cur, 5.2);
+  var m5 = analyzeTimeframe(candles5M, cur, 1.6);
+
+  $('h1Badge').textContent = h1.label;
+  $('h1Badge').className = 'mtf-tag ' + (h1.trend === 1 ? 'tag-up' : (h1.trend === -1 ? 'tag-dn' : 'tag-sw'));
+  $('h1Stats').innerHTML =
+    'EMA20/50: <b>' + f(h1.ema20,1) + ' / ' + f(h1.ema50,1) + '</b><br>' +
+    'RSI: <b>' + f(h1.rsi,1) + '</b> | MACD: <b>' + (h1.macdHist>=0?'+':'') + f(h1.macdHist,2) + '</b><br>' +
+    'Pivot: <b>' + f(h1.sup,1) + ' - ' + f(h1.res,1) + '</b>';
+
+  $('m5Badge').textContent = m5.label;
+  $('m5Badge').className = 'mtf-tag ' + (m5.trend === 1 ? 'tag-up' : (m5.trend === -1 ? 'tag-dn' : 'tag-sw'));
+  $('m5Stats').innerHTML =
+    'EMA20/50: <b>' + f(m5.ema20,1) + ' / ' + f(m5.ema50,1) + '</b><br>' +
+    'RSI: <b>' + f(m5.rsi,1) + '</b> | MACD: <b>' + (m5.macdHist>=0?'+':'') + f(m5.macdHist,2) + '</b><br>' +
+    'Pivot: <b>' + f(m5.sup,1) + ' - ' + f(m5.res,1) + '</b>';
+
+  var atrH1 = h1.ready ? h1.atr : 4.5;
+  var atr5m = m5.ready ? m5.atr : 1.5;
+  syncTargetModeUI(atrH1);
+
+  $('tickInfo').textContent = (h1.ready && m5.ready)
+    ? 'เสถียร: H1 (' + candlesH1.length + ') + 5M (' + candles5M.length + ')'
+    : 'กำลังโหลดแท่งเทียน H1/5M...';
+  $('srInfo').textContent = 'Pivot 5M รับ: ' + f(m5.sup) + ' | ต้าน: ' + f(m5.res);
+
+  $('indRsi').textContent = f(m5.rsi, 0) + ' / ' + f(h1.rsi, 0);
+  $('indAtr').textContent = f(atrH1, 1) + ' / ' + f(atr5m, 1);
+
+  var feePct = Math.max(0, numVal('fee', 0.02));
+  var feeBuffer = cur * (feePct / 100) * 2;
+  var isShort = effectiveStyle === 'short';
+  var strictH1 = $('strictH1') ? $('strictH1').checked : true;
+  var minThreshold = getMinScoreThreshold();
+
+  var side = 1;
+  var alignedSide = 0;
+  var score = 0;
+  var signalText = '⏳ รอสัญญาณยืนยัน';
+  var badgeClass = 'sig-pill sig-wait';
+  var trendEl = $('indTrend');
+  var reason = '';
+  var checks = [];
+
+  var alignedBull = (h1.trend === 1 && m5.trend === 1);
+  var alignedBear = (h1.trend === -1 && m5.trend === -1);
+  var newsBias = newsState.score;
+
+  if(!h1.ready || !m5.ready){
+    side = 1; score = 30;
+    trendEl.textContent = 'กำลังโหลดกราฟ';
+    trendEl.className = '';
+    checks = [
+      {ok: false, label: 'แท่งเทียน H1 พร้อม'},
+      {ok: false, label: 'แท่งเทียน 5M พร้อม'},
+      {ok: newsState.items.length > 0, label: 'ข่าวเศรษฐกิจสด'},
+      {ok: true, label: 'กรองสัญญาณรบกวน'}
+    ];
+    reason = 'กำลังดึงแท่งเทียน H1 และ 5M เพื่อคำนวณ Pivot โครงสร้างราคา และความแม่นยำ';
+  } else if(alignedBull){
+    side = 1;
+    trendEl.textContent = 'ขึ้นคู่ H1+5M';
+    trendEl.className = 'g';
+
+    var c1 = h1.strong && m5.strong;
+    var c2 = m5.rsi >= 42 && m5.rsi <= 68 && h1.rsi < 72;
+    var c3 = cur <= m5.ema20 + atr5m * 0.95 && m5.macdRising;
+    var c4 = newsBias >= 0;
+
+    score = 45 + (c1?18:8) + (c2?14:4) + (c3?15:4) + (c4?8:0);
+    checks = [
+      {ok: true, label: 'H1 + 5M ขาขึ้นตรงกัน'},
+      {ok: c2, label: 'RSI 5M ('+f(m5.rsi,0)+') สมดุล'},
+      {ok: c3, label: 'ไม่ไล่ราคา + MACD หนุน'},
+      {ok: c4, label: newsBias > 0 ? 'ข่าวหนุนซื้อ' : 'ข่าวไม่สวนทาง'}
+    ];
+    var okBuy = score >= minThreshold;
+    if(okBuy) alignedSide = 1;
+    signalText = okBuy ? '🟢 BUY ตามเกณฑ์ (' + minThreshold + '%+)' : '🟡 ขาขึ้น (คะแนนต่ำกว่า ' + minThreshold + '%)';
+    badgeClass = okBuy ? 'sig-pill sig-buy' : 'sig-pill sig-wait';
+    reason = 'H1 + 5M ขาขึ้น (' + score + '%, เกณฑ์ ' + minThreshold + '%) • แบ่งเข้า 3 ไม้ใกล้แนวรับ/EMA20 5M (' + f(m5.ema20) + ') เป้า' + (isShort ? 'สั้น 300–500 จุด' : 'ยาว 500–1,000 จุด');
+  } else if(alignedBear){
+    side = -1;
+    trendEl.textContent = 'ลงคู่ H1+5M';
+    trendEl.className = 'r';
+
+    var s1 = h1.strong && m5.strong;
+    var s2 = m5.rsi >= 32 && m5.rsi <= 58 && h1.rsi > 28;
+    var s3 = cur >= m5.ema20 - atr5m * 0.95 && !m5.macdRising;
+    var s4 = newsBias <= 0;
+
+    score = 45 + (s1?18:8) + (s2?14:4) + (s3?15:4) + (s4?8:0);
+    checks = [
+      {ok: true, label: 'H1 + 5M ขาลงตรงกัน'},
+      {ok: s2, label: 'RSI 5M ('+f(m5.rsi,0)+') สมดุล'},
+      {ok: s3, label: 'ไม่ไล่ขาย + MACD กดดัน'},
+      {ok: s4, label: newsBias < 0 ? 'ข่าวกดดันขาย' : 'ข่าวไม่สวนทาง'}
+    ];
+    var okSell = score >= minThreshold;
+    if(okSell) alignedSide = -1;
+    signalText = okSell ? '🔴 SELL ตามเกณฑ์ (' + minThreshold + '%+)' : '🟡 ขาลง (คะแนนต่ำกว่า ' + minThreshold + '%)';
+    badgeClass = okSell ? 'sig-pill sig-sell' : 'sig-pill sig-wait';
+    reason = 'H1 + 5M ขาลง (' + score + '%, เกณฑ์ ' + minThreshold + '%) • แบ่งขาย 3 ไม้ใกล้แนวต้าน/EMA20 5M (' + f(m5.ema20) + ') เป้า' + (isShort ? 'สั้น 300–500 จุด' : 'ยาว 500–1,000 จุด');
+  } else {
+    if(strictH1 && h1.trend !== 0){
+      side = h1.trend;
+      trendEl.textContent = h1.trend === 1 ? 'รอ H1 ขึ้น' : 'รอ H1 ลง';
+      trendEl.className = h1.trend === 1 ? 'g' : 'r';
+      score = 48;
+      signalText = h1.trend === 1 ? '⏳ รอ 5M กลับตัวขึ้นตาม H1' : '⏳ รอ 5M กลับตัวลงตาม H1';
+      badgeClass = 'sig-pill sig-wait';
+      reason = 'H1 เป็น' + h1.label + ' แต่ 5M พักฐาน/สวนทาง (' + m5.label + ') • คะแนนต่ำกว่าเกณฑ์ ' + minThreshold + '% หากเข้าควรลดขนาดไม้และเน้นเป้าสั้น';
+    } else {
+      side = m5.trend !== 0 ? m5.trend : (h1.trend !== 0 ? h1.trend : 1);
+      trendEl.textContent = 'สวนทาง/ไซด์เวย์';
+      trendEl.className = 'gold';
+      score = 42;
+      signalText = '⏸️ H1 กับ 5M ขัดแย้ง (ระวังสวิง)';
+      badgeClass = 'sig-pill sig-wait';
+      reason = 'H1 (' + h1.label + ') และ 5M (' + m5.label + ') ยังไม่สอดคล้องกัน • คะแนนต่ำกว่าเกณฑ์ ' + minThreshold + '% ระบบลดขนาดไม้แนะนำให้อัตโนมัติ';
+    }
+    checks = [
+      {ok: false, label: 'H1 ('+h1.label+') ≠ 5M ('+m5.label+')'},
+      {ok: m5.rsi > 32 && m5.rsi < 68, label: 'RSI 5M ('+f(m5.rsi,0)+')'},
+      {ok: true, label: 'อิง Pivot รับ-ต้านจริง'},
+      {ok: strictH1, label: strictH1 ? 'ล็อกตามเทรนด์ H1' : 'โหมดอิสระ 5M'}
+    ];
+  }
+
+  var levels = buildThreeTierLevels(side, cur, m5.ema20, m5.sup, m5.res, h1.sup, h1.res, atrH1, atr5m, feeBuffer, effectiveStyle);
+  var avgEntry = Number((levels.e1 * 0.30 + levels.e2 * 0.35 + levels.e3 * 0.35).toFixed(2));
+  var riskDist = Math.max(0.5, Math.abs(avgEntry - levels.sl));
+
+  function tpBadgeText(tpVal){
+    var gainUsd = Math.abs(tpVal - avgEntry);
+    var pts = Math.round(gainUsd * 100);
+    return '+' + pts.toLocaleString('th-TH') + ' จุด (' + f(gainUsd) + ' USD)';
+  }
+
+  var weightedGain = (
+    Math.abs(levels.tp1 - avgEntry) * 0.40 +
+    Math.abs(levels.tp2 - avgEntry) * 0.35 +
+    Math.abs(levels.tp3 - avgEntry) * 0.25
+  );
+  var avgPts = Math.round(weightedGain * 100);
+
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  var scaleFactor = getSizeScaleFactor(score, minThreshold);
+  var scalePct = Math.round(scaleFactor * 100);
+
+  $('confScore').textContent = score + '% (เกณฑ์ ' + minThreshold + '%)';
+  var bar = $('confBar');
+  bar.style.width = score + '%';
+  bar.style.background = score >= minThreshold ? (side===1 ? 'var(--g)' : 'var(--r)') : 'var(--gold)';
+
+  var adjNote = $('sizeAdjNote');
+  if(scaleFactor < 1){
+    adjNote.className = 'size-adj-note warn';
+    adjNote.textContent = '⚠️ คะแนน (' + score + '%) ต่ำกว่าเกณฑ์ ' + minThreshold + '% • ลดขนาดไม้แนะนำเหลือ ' + scalePct + '% และแนะนำยึดเป้าสั้น/แบ่งไม้เบาก่อน';
+  } else {
+    adjNote.className = 'size-adj-note';
+    adjNote.textContent = '✅ คะแนนถึงเกณฑ์ (' + score + '% ≥ ' + minThreshold + '%) • ใช้ขนาดไม้เต็มสัดส่วน (100%) ได้';
+  }
+  renderChecks(checks);
+
+  latestPlan = {
+    side: side, choice: targetChoice, style: effectiveStyle, atr: atrH1,
+    e1: levels.e1, e2: levels.e2, e3: levels.e3, avgEntry: avgEntry,
+    tp1: levels.tp1, tp2: levels.tp2, tp3: levels.tp3, sl: levels.sl,
+    valid: score >= minThreshold, score: score, threshold: minThreshold, scaleFactor: scaleFactor
+  };
+
+  var badge = $('aiSignalBadge');
+  badge.textContent = signalText;
+  badge.className = badgeClass;
+
+  var pfx = side === 1 ? 'Long ' : 'Short ';
+  $('avgEntryLbl').textContent = 'ราคาเฉลี่ย 3 ไม้: ' + f(avgEntry);
+  $('recE1').textContent = pfx + f(levels.e1);
+  $('recE2').textContent = pfx + f(levels.e2);
+  $('recE3').textContent = pfx + f(levels.e3);
+
+  $('recTp1').textContent = f(levels.tp1);
+  $('recTp2').textContent = f(levels.tp2);
+  $('recTp3').textContent = f(levels.tp3);
+  $('recTp1Rr').textContent = tpBadgeText(levels.tp1);
+  $('recTp2Rr').textContent = tpBadgeText(levels.tp2);
+  $('recTp3Rr').textContent = tpBadgeText(levels.tp3);
+
+  $('planRrLbl').textContent = 'เป้าเฉลี่ย: ~' + avgPts.toLocaleString('th-TH') + ' จุด';
+  $('recSl').textContent = f(levels.sl);
+  $('recSlDist').textContent = 'ระยะ SL: ~' + Math.round(riskDist * 100).toLocaleString('th-TH') + ' จุด (' + f(riskDist) + ' USD)';
+
+  var capVal = Math.max(1, numVal('cap', 10000));
+  var riskPct = Math.max(0.1, numVal('riskPct', 1.5));
+  var baseRecCap = (capVal * (riskPct / 100)) / (riskDist / avgEntry);
+  var adjRecCap = Math.max(100, Math.min(capVal * 3, baseRecCap * scaleFactor));
+  $('recCap').textContent = f(adjRecCap, 0) + ' USD';
+  $('recCapSub').textContent = scaleFactor < 1
+    ? 'ลดเหลือ ' + scalePct + '% (เสี่ยง ~' + f(riskPct * scaleFactor, 2) + '%)'
+    : 'เต็มสัดส่วน เสี่ยง ' + f(riskPct, 1) + '%';
+
+  $('aiReason').textContent = reason;
+  renderActiveChart();
+  triggerConfluenceAlert(alignedSide, score, minThreshold, latestPlan);
+  checkEntryAndTpProximity(cur, latestPlan);
+}
+
+/* ================= REALTIME NEWS & MARKET SESSION ================= */
+function updateMarketSession(){
+  var now = new Date();
+  var utcH = now.getUTCHours() + now.getUTCMinutes() / 60;
+  var sessionTxt = '', volTxt = '';
+
+  if(utcH >= 13 && utcH < 17){
+    sessionTxt = '🔥 ลอนดอน + นิวยอร์ก (Overlap)';
+    volTxt = 'สวิงแรง • คุม SL เข้ม';
+  } else if(utcH >= 8 && utcH < 13){
+    sessionTxt = '🇬🇧 ตลาดลอนดอน (London)';
+    volTxt = 'วอลุ่มเริ่มเข้าตลาด';
+  } else if(utcH >= 17 && utcH < 22){
+    sessionTxt = '🇺🇸 ตลาดนิวยอร์ก (NY Session)';
+    volTxt = 'ระวังข่าว/ตัวเลขสหรัฐฯ';
+  } else {
+    sessionTxt = '🌏 ตลาดเอเชีย (Asian)';
+    volTxt = 'เหมาะเก็บสั้น 300–500 จุด';
+  }
+  $('marketSession').textContent = sessionTxt;
+  $('volWarning').textContent = volTxt;
+}
+
+function classifyHeadlineSentiment(title){
+  var t = (title || '').toLowerCase();
+  var bullWords = ['surge','rally','rise','rises','gain','gains','jump','soar','safe haven','safe-haven','rate cut','dovish','weaker dollar','dollar falls','inflation','geopolitical','war','conflict','record high','bullish','demand'];
+  var bearWords = ['fall','falls','drop','drops','dip','dips','slide','slides','slump','stronger dollar','dollar rises','hawkish','rate hike','yields rise','treasury yields','profit-taking','bearish','cool'];
+  var b = 0, s = 0;
+  bullWords.forEach(function(w){ if(t.indexOf(w) !== -1) b++; });
+  bearWords.forEach(function(w){ if(t.indexOf(w) !== -1) s++; });
+  if(b > s) return 1;
+  if(s > b) return -1;
+  return 0;
+}
+
+async function fetchGoldNews(){
+  if(!currentUser) return;
+  updateMarketSession();
+  var rssUrl = encodeURIComponent('https://news.google.com/rss/search?q=gold+price+OR+XAUUSD+OR+Federal+Reserve+when:2d&hl=en-US&gl=US&ceid=US:en');
+  var apiUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + rssUrl;
+
+  try{
+    var data = await fetchWithTimeout(apiUrl, 4500);
+    if(data && Array.isArray(data.items) && data.items.length > 0){
+      var bull = 0, bear = 0;
+      var listEl = $('newsList');
+      listEl.textContent = '';
+
+      var topItems = data.items.slice(0, 5);
+      topItems.forEach(function(it){
+        var sent = classifyHeadlineSentiment(it.title);
+        if(sent === 1) bull++;
+        else if(sent === -1) bear++;
+
+        var card = document.createElement('div');
+        card.className = 'news-item';
+
+        var link = document.createElement('a');
+        link.href = it.link || '#';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = it.title;
+
+        var meta = document.createElement('div');
+        meta.className = 'news-meta';
+
+        var dt = it.pubDate ? new Date(it.pubDate.replace(' ', 'T') + 'Z') : null;
+        var timeStr = (dt && !isNaN(dt)) ? dt.toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'}) + ' น.' : 'ล่าสุด';
+
+        var srcSpan = document.createElement('span');
+        srcSpan.textContent = (it.author || 'Market News') + ' • ' + timeStr;
+
+        var badge = document.createElement('span');
+        badge.className = 'sent-badge ' + (sent === 1 ? 'sent-bull' : (sent === -1 ? 'sent-bear' : 'sent-neu'));
+        badge.textContent = sent === 1 ? '🟢 บวกต่อทอง' : (sent === -1 ? '🔴 ลบต่อทอง' : '🟡 เป็นกลาง');
+
+        meta.appendChild(srcSpan);
+        meta.appendChild(badge);
+        card.appendChild(link);
+        card.appendChild(meta);
+        listEl.appendChild(card);
+      });
+
+      var net = bull > bear ? 1 : (bear > bull ? -1 : 0);
+      newsState = { score: net, bull: bull, bear: bear, items: topItems };
+
+      $('newsBullCnt').textContent = bull + ' ข่าว';
+      $('newsBearCnt').textContent = bear + ' ข่าว';
+      $('newsMood').textContent = net === 1 ? 'หนุนซื้อ (Bullish)' : (net === -1 ? 'กดดันขาย (Bearish)' : 'ผันผวน/กลาง');
+      $('newsMood').className = net === 1 ? 'g' : (net === -1 ? 'r' : 'gold');
+
+      var nBadge = $('newsSentBadge');
+      nBadge.textContent = net === 1 ? '🟢 ข่าวหนุนทองคำ' : (net === -1 ? '🔴 ข่าวกดดันทองคำ' : '🟡 ข่าวผสมผสาน');
+      nBadge.className = 'sig-pill ' + (net === 1 ? 'sig-buy' : (net === -1 ? 'sig-sell' : 'sig-wait'));
+
+      var cVal = parseFloat($('cur').value);
+      if(cVal > 500) analyzeMarket(cVal);
+    }
+  }catch(e){
+    $('newsSentBadge').textContent = '🟡 ใช้ข้อมูลกราฟหลัก';
+    $('newsList').innerHTML = '<div class="news-item" style="color:var(--mut)">ไม่สามารถโหลดฟีดข่าวภายนอกได้ชั่วคราว ระบบใช้สัญญาณเทคนิค H1 + 5M เป็นหลัก</div>';
+  }
+}
+
+/* ================= APPLY PLAN & CALCULATOR ================= */
+function applyEntryLevel(idx){
+  if(!latestPlan) return;
+  var entryMap = [latestPlan.e1, latestPlan.e2, latestPlan.e3];
+  var chosenEntry = entryMap[idx] || latestPlan.avgEntry;
+  applyPlanWithEntry(chosenEntry, latestPlan.tp2, latestPlan.sl);
+}
+
+function applyPlanWithEntry(entryPrice, tpPrice, slPrice){
+  if(!latestPlan || !(entryPrice > 0)) return;
+  var baseCap = Math.max(1, numVal('cap', 10000));
+  var scale = latestPlan.scaleFactor || 1;
+  var effCap = scale < 1 ? Math.max(100, Math.round(baseCap * scale)) : baseCap;
+  if(scale < 1){
+    $('cap').value = effCap.toFixed(0);
+  }
+  var fee = Math.max(0, numVal('fee', 0.02));
+  var q = effCap / entryPrice;
+  var fees = effCap * fee / 100 * 2;
+
+  dir = latestPlan.side;
+  seg('bL','bS',dir===1);
+  $('ent').value = entryPrice.toFixed(2);
+
+  var tpAmt = Math.max(0.5, dir * (tpPrice - entryPrice) * q - fees);
+  var slAmt = Math.max(0.5, dir * (entryPrice - slPrice) * q + fees);
+
+  if(mode === 'P'){
+    $('tp').value = ((tpAmt / effCap) * 100).toFixed(2);
+    $('sl').value = ((slAmt / effCap) * 100).toFixed(2);
+  }else{
+    $('tp').value = tpAmt.toFixed(2);
+    $('sl').value = slAmt.toFixed(2);
+  }
+  calc();
+}
+
+function calc(){
+  var cur = parseFloat($('cur').value);
+  var cap = parseFloat($('cap').value);
+  var fee = Math.max(0, parseFloat($('fee').value) || 0);
+  var riskPct = Math.max(0.1, parseFloat($('riskPct').value) || 1.5);
+  var E = parseFloat($('ent').value);
+  if(!isFinite(E) || E <= 0) E = cur;
+  var tp = parseFloat($('tp').value);
+  var sl = parseFloat($('sl').value);
+
+  if(latestPlan && E > 0 && cap > 0){
+    var slDist = Math.abs(E - latestPlan.sl);
+    var scale = latestPlan.scaleFactor || 1;
+    if(slDist > 0.1){
+      var maxLossUsd = cap * ((riskPct * scale) / 100);
+      var recCap = maxLossUsd / (slDist / E);
+      $('posSizeHint').textContent = 'ขนาดไม้แนะนำ (' + Math.round(scale * 100) + '% ตามคะแนน): ' + f(Math.min(cap * 3, Math.max(100, recCap)), 0) + ' USD';
+    }else{
+      $('posSizeHint').textContent = 'ขนาดไม้แนะนำตามความเสี่ยง: -';
+    }
+  }
+
+  if(!(E>0)||!(cap>0)||!isFinite(tp)||!isFinite(sl)){
+    ['oE','oQ','oT','oS','oP','oL','oR','pnl'].forEach(function(i){$(i).textContent='-'});
+    $('st').textContent='รอข้อมูลราคาและทุนเพื่อเริ่มคำนวณ';
+    $('st').style.background='transparent';
+    return;
+  }
+
+  var P = mode=='P' ? cap*tp/100 : tp;
+  var L = mode=='P' ? cap*sl/100 : sl;
+  var q = cap / E;
+  var fees = cap * fee / 100 * 2;
+  var tpP = E + dir * (P + fees) / q;
+  var slP = E - dir * Math.max(L - fees, 0) / q;
+
+  $('oE').textContent = f(E);
+  $('oQ').textContent = f(q,4);
+  $('oT').textContent = f(tpP);
+  $('oS').textContent = f(slP);
+  $('oP').textContent = '+' + f(P);
+  $('oL').textContent = '-' + f(L);
+  $('oR').textContent = '1 : ' + f(L > 0 ? P / L : NaN);
+
+  if(!(cur>0)){
+    $('pnl').textContent='-';
+    $('st').textContent='ใส่ราคาปัจจุบันเพื่อดูสถานะ';
+    $('st').style.background='transparent';
+    return;
+  }
+
+  var pnl = dir * (cur - E) * q - fees;
+  $('pnl').textContent = (pnl>=0?'+':'') + f(pnl);
+  $('pnl').className = 'big ' + (pnl>=0?'g':'r');
+
+  var denom = Math.max(0.0001, P + L);
+  var pos = Math.max(0, Math.min(1, (pnl + L) / denom));
+  $('dot').style.left = (pos * 100) + '%';
+
+  var s = $('st');
+  if(pnl >= P){s.textContent = '🎯 ถึงจุดออกทำกำไรสุทธิแล้ว!'; s.style.background = 'rgba(22,138,69,.18)'}
+  else if(pnl <= -L){s.textContent = '🛑 ชนจุดตัดขาดทุนแล้ว!'; s.style.background = 'rgba(198,40,40,.18)'}
+  else{s.textContent = '⏳ ยังอยู่ระหว่างถือออเดอร์'; s.style.background = 'rgba(184,134,11,.15)'}
+  save();
+}
+
+/* ================= HIGH-STABILITY MULTI-SOURCE FEED ================= */
+async function fetchWithTimeout(url, ms){
+  var ctrl = new AbortController();
+  var id = setTimeout(function(){ ctrl.abort(); }, ms);
+  try{
+    var res = await fetch(url, {cache: 'no-store', signal: ctrl.signal});
+    clearTimeout(id);
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  }catch(e){
+    clearTimeout(id);
+    throw e;
+  }
+}
+
+function updateSourcePill(id, label, price, isFresh){
+  var el = $(id);
+  if(!el) return;
+  if(price > 0){
+    el.textContent = label + ': ' + f(price) + (isFresh ? '' : ' (เก่า)');
+    el.classList.toggle('ok', !!isFresh);
+  }else{
+    el.textContent = label + ': -';
+    el.classList.remove('ok');
+  }
+}
+
+function median(values){
+  if(!values.length) return 0;
+  var s = values.slice().sort(function(a,b){return a-b});
+  var mid = Math.floor(s.length / 2);
+  return s.length % 2 !== 0 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+function isReasonableGoldPrice(val, anchor){
+  if(!(typeof val === 'number' && isFinite(val) && val > 500 && val < 25000)) return false;
+  if(anchor > 500) return Math.abs(val - anchor) / anchor <= 0.022;
+  return true;
+}
+
+async function fetchLiveGold(){
+  if(!currentUser || !isLive || isFetching || document.hidden) return;
+  isFetching = true;
+  var t = Date.now();
+  var anchor = lastPrice > 500 ? lastPrice : (priceHistory.length ? priceHistory[priceHistory.length - 1] : 0);
+
+  try{
+    var results = await Promise.allSettled([
+      fetchWithTimeout('https://api.gold-api.com/price/XAU?_=' + t, 2600),
+      fetchWithTimeout('https://api.binance.com/api/v3/ticker/bookTicker?symbol=PAXGUSDT&_=' + t, 2600),
+      fetchWithTimeout('https://api.coinbase.com/v2/prices/PAXG-USD/spot?_=' + t, 2600)
+    ]);
+
+    var pSpot = 0, pBnc = 0, pCb = 0;
+
+    if(results[0].status === 'fulfilled' && results[0].value){
+      var v0 = parseFloat(results[0].value.price);
+      if(isReasonableGoldPrice(v0, anchor)) pSpot = v0;
+    }
+    if(results[1].status === 'fulfilled' && results[1].value){
+      var bid = parseFloat(results[1].value.bidPrice);
+      var ask = parseFloat(results[1].value.askPrice);
+      if(bid > 500 && ask > 500){
+        var midBnc = (bid + ask) / 2;
+        if(isReasonableGoldPrice(midBnc, anchor)) pBnc = midBnc;
+      }
+    }
+    if(results[2].status === 'fulfilled' && results[2].value && results[2].value.data){
+      var v2 = parseFloat(results[2].value.data.amount);
+      if(isReasonableGoldPrice(v2, anchor)) pCb = v2;
+    }
+
+    updateSourcePill('srcSpot', 'XAU Spot', pSpot, pSpot > 0);
+    updateSourcePill('srcBnc', 'Binance Gold', pBnc, pBnc > 0);
+    updateSourcePill('srcCb', 'Coinbase Gold', pCb, pCb > 0);
+
+    var feedMode = $('feedMode').value || 'auto';
+    var candidates = [], sourceLabel = '';
+
+    if(feedMode === 'spot' && pSpot > 0){
+      candidates = [pSpot]; sourceLabel = 'XAU Spot';
+    } else if(feedMode === 'tick'){
+      if(pBnc > 0) candidates.push(pBnc);
+      if(pCb > 0) candidates.push(pCb);
+      if(!candidates.length && pSpot > 0) candidates.push(pSpot);
+      sourceLabel = 'Tick 24/7';
+    } else {
+      var raw = [pSpot, pBnc, pCb].filter(function(n){ return n > 500; });
+      if(raw.length > 0){
+        var med = median(raw);
+        candidates = raw.filter(function(n){ return Math.abs(n - med) / med <= 0.015; });
+        if(!candidates.length) candidates = [med];
+        sourceLabel = candidates.length + ' แหล่งสด';
+      }
+    }
+
+    if(candidates.length > 0){
+      var basePrice = median(candidates);
+      if(candidates.length === 1 && Number.isInteger(basePrice) && (pBnc > 0 || pCb > 0)){
+        var refTick = pBnc > 0 ? pBnc : pCb;
+        if(Math.abs(refTick - basePrice) < 25) basePrice = (basePrice + refTick) / 2;
+      }
+
+      smoothedPrice = smoothedPrice > 500 ? (basePrice * 0.85 + smoothedPrice * 0.15) : basePrice;
+      var stableBase = Math.abs(basePrice - smoothedPrice) > 0.25 ? basePrice : smoothedPrice;
+
+      var offset = numVal('brokerOffset', 0);
+      var finalPrice = Number((stableBase + offset).toFixed(2));
+
+      if(finalPrice > 500){
+        var curInput = $('cur');
+        if(lastPrice > 0 && finalPrice !== lastPrice){
+          curInput.classList.remove('flash-up','flash-dn');
+          void curInput.offsetWidth;
+          curInput.classList.add(finalPrice > lastPrice ? 'flash-up' : 'flash-dn');
+          setTimeout(function(){ curInput.classList.remove('flash-up','flash-dn'); }, 500);
+        }
+        lastPrice = finalPrice;
+        curInput.value = finalPrice.toFixed(2);
+        $('feedStatus').textContent = '🟢 เสถียรสูง (' + sourceLabel + (offset !== 0 ? (offset > 0 ? ' +' : ' ') + offset : '') + ')';
+        $('lastTime').textContent = 'อัปเดต ' + new Date().toLocaleTimeString('th-TH');
+        analyzeMarket(finalPrice);
+        calc();
+      }
+    } else {
+      $('feedStatus').textContent = anchor > 0
+        ? '⚠️ ใช้ราคาล่าสุดที่ยืนยันแล้ว (' + f(anchor) + ')'
+        : '⚠️ กำลังเชื่อมต่อแหล่งราคาใหม่...';
+    }
+  }catch(err){
+    $('feedStatus').textContent = anchor > 0
+      ? '⚠️ เครือข่ายสะดุด • ยึดราคาล่าสุด (' + f(anchor) + ')'
+      : '⚠️ ดึงราคาไม่สำเร็จ กำลังลองใหม่...';
+  } finally {
+    isFetching = false;
+  }
+}
+
+function startTimers(){
+  clearInterval(timer);
+  clearInterval(klineTimer);
+  clearInterval(newsTimer);
+  if(currentUser && isLive){
+    timer = setInterval(fetchLiveGold, 2500);
+    klineTimer = setInterval(refreshAllKlines, 20000);
+    newsTimer = setInterval(fetchGoldNews, 180000);
+  }
+}
+
+function toggleLive(){
+  isLive = !isLive;
+  $('pulseDot').classList.toggle('off', !isLive);
+  $('liveTxt').textContent = isLive ? 'LIVE 2.5s' : 'หยุดสด';
+  if(isLive){
+    $('feedStatus').textContent = '⏳ กำลังเชื่อมต่อเซิร์ฟเวอร์ราคา...';
+    fetchLiveGold();
+    refreshAllKlines();
+    startTimers();
+  }else{
+    clearInterval(timer);
+    clearInterval(klineTimer);
+    clearInterval(newsTimer);
+    $('feedStatus').textContent = '⏸️ โหมดกรอกราคาด้วยตนเอง';
+  }
+}
+
+/* ================= EVENTS ================= */
+$('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var uVal = ($('loginUser').value || '').trim();
+  var pVal = $('loginPass').value || '';
+
+  if(uVal === ADMIN_USER && pVal === ADMIN_PASS){
+    setSessionUser({ username: ADMIN_USER, role: 'admin' });
+    applyAuthState({ username: ADMIN_USER, role: 'admin' });
+    return;
+  }
+
+  var users = getUsers();
+  var found = users.find(function(item){ return item.username === uVal && item.password === pVal; });
+  if(!found){
+    showLoginError('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+    return;
+  }
+  if(found.status === 'disabled'){
+    showLoginError('บัญชีนี้ถูกระงับการใช้งานชั่วคราว');
+    return;
+  }
+  if(found.expiry){
+    var expEnd = new Date(found.expiry + 'T23:59:59');
+    if(!isNaN(expEnd.getTime()) && Date.now() > expEnd.getTime()){
+      showLoginError('บัญชีนี้หมดอายุการใช้งานแล้ว (' + found.expiry + ')');
+      return;
+    }
+  }
+
+  setSessionUser({ username: found.username, role: 'user' });
+  applyAuthState({ username: found.username, role: 'user' });
+});
+
+$('logoutBtn').addEventListener('click', function(){
+  setSessionUser(null);
+  $('loginPass').value = '';
+  applyAuthState(null);
+});
+
+$('userForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if(!currentUser || currentUser.role !== 'admin') return;
+
+  var origName = $('editOrigUsername').value.trim();
+  var newName = ($('admUsername').value || '').trim();
+  var passVal = ($('admPassword').value || '').trim();
+  var statusVal = $('admStatus').value || 'active';
+  var expiryVal = $('admExpiry').value || '';
+
+  if(!newName || !passVal) return;
+  if(newName === ADMIN_USER){
+    alert('ไม่สามารถใช้ชื่อซ้ำกับบัญชีแอดมินหลักได้');
+    return;
+  }
+
+  var list = getUsers();
+  var dup = list.find(function(item){ return item.username === newName && item.username !== origName; });
+  if(dup){
+    alert('มี Username "' + newName + '" อยู่ในระบบแล้ว');
+    return;
+  }
+
+  if(origName){
+    list = list.map(function(item){
+      if(item.username === origName){
+        return { username: newName, password: passVal, status: statusVal, expiry: expiryVal };
+      }
+      return item;
+    });
+  }else{
+    list.push({ username: newName, password: passVal, status: statusVal, expiry: expiryVal });
+  }
+
+  setUsers(list);
+  resetUserForm();
+  renderAdminUsers();
+});
+
+$('admCancelEditBtn').addEventListener('click', resetUserForm);
+
+$('toggleSoundBtn').addEventListener('click', function(){
+  soundEnabled = !soundEnabled;
+  updateSoundButtonUI();
+  if(soundEnabled) playSignalSound(1);
+  save();
+});
+
+$('testSoundBtn').addEventListener('click', function(){
+  var prev = soundEnabled;
+  soundEnabled = true;
+  playZoneSound('entry');
+  setTimeout(function(){ playZoneSound('tp'); }, 450);
+  soundEnabled = prev;
+});
+
+$('minScoreSel').addEventListener('change', function(){
+  lastConfKey = '';
+  save();
+  var cVal = parseFloat($('cur').value);
+  if(cVal > 500){
+    analyzeMarket(cVal);
+    calc();
+  }
+});
+
+$('proxZoneSel').addEventListener('change', function(){
+  lastZoneKey = '';
+  save();
+  var cVal = parseFloat($('cur').value);
+  if(cVal > 500 && latestPlan) checkEntryAndTpProximity(cVal, latestPlan);
+});
+
+$('dismissConfBtn').addEventListener('click', function(){
+  confDismissed = true;
+  $('confluenceAlertBar').className = 'alert-banner';
+});
+
+$('dismissZoneBtn').addEventListener('click', function(){
+  zoneDismissed = true;
+  $('zoneAlertBar').className = 'alert-banner';
+});
+
+$('tAuto').addEventListener('click', function(){ setTargetChoice('auto'); });
+$('tShort').addEventListener('click', function(){ setTargetChoice('short'); });
+$('tLong').addEventListener('click', function(){ setTargetChoice('long'); });
+$('strictH1').addEventListener('change', function(){
+  save();
+  var cVal = parseFloat($('cur').value);
+  if(cVal > 500) analyzeMarket(cVal);
+});
+
+$('paletteSel').addEventListener('change', function(){
+  palette = $('paletteSel').value;
+  applyTheme();
+  save();
+});
+
+$('darkBtn').addEventListener('click', cycleDarkMode);
+$('refreshNewsBtn').addEventListener('click', fetchGoldNews);
+
+if(window.matchMedia){
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){
+    if(darkMode === 'auto') applyTheme();
+  });
+}
+
+ids.forEach(function(i){
+  $(i).addEventListener('input', function(){
+    if(i==='cur'){
+      if(isLive) toggleLive();
+      var manualVal = parseFloat($('cur').value);
+      if(manualVal > 500) analyzeMarket(manualVal);
+    }
+    if(i==='fee' || i==='cap' || i==='riskPct'){
+      var cVal = parseFloat($('cur').value);
+      if(cVal > 500) analyzeMarket(cVal);
+    }
+    if(i==='feedMode' || i==='brokerOffset'){
+      save();
+      if(isLive) fetchLiveGold();
+    }
+    calc();
+  });
+});
+
+$('applyPlanBtn').onclick = function(){
+  if(!latestPlan) return;
+  applyPlanWithEntry(latestPlan.avgEntry, latestPlan.tp2, latestPlan.sl);
+};
+
+$('copyPlanBtn').onclick = function(){
+  if(!latestPlan) return;
+  var sideTxt = latestPlan.side === 1 ? 'LONG (ซื้อ)' : 'SHORT (ขาย)';
+  var styleTxt = latestPlan.style === 'short' ? 'เก็บสั้น 300–500 จุด' : 'เก็บยาว 500–1,000 จุด';
+  var txt = [
+    '🥇 แผนทองคำ MTF Pro (' + sideTxt + ' | ' + styleTxt + ') | คะแนน ' + latestPlan.score + '% (เกณฑ์ ' + latestPlan.threshold + '% | ขนาดไม้ ' + Math.round((latestPlan.scaleFactor||1)*100) + '%)',
+    '• เข้า 1 (30%): ' + f(latestPlan.e1),
+    '• เข้า 2 (35%): ' + f(latestPlan.e2),
+    '• เข้า 3 (35%): ' + f(latestPlan.e3),
+    '• เฉลี่ย 3 ไม้: ' + f(latestPlan.avgEntry),
+    '🎯 TP1: ' + f(latestPlan.tp1) + ' | TP2: ' + f(latestPlan.tp2) + ' | TP3: ' + f(latestPlan.tp3),
+    '🛑 SL: ' + f(latestPlan.sl)
+  ].join('\n');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){
+      $('copyPlanBtn').textContent = '✅ คัดลอกแล้ว';
+      setTimeout(function(){ $('copyPlanBtn').textContent = '📋 คัดลอกแผน'; }, 1500);
+    }).catch(function(){});
+  }
+};
+
+$('useRiskSizeBtn').onclick = function(){
+  if(!latestPlan) return;
+  var cap = Math.max(1, numVal('cap', 10000));
+  var riskPct = Math.max(0.1, numVal('riskPct', 1.5));
+  var scale = latestPlan.scaleFactor || 1;
+  var E = parseFloat($('ent').value) || latestPlan.avgEntry;
+  var slDist = Math.abs(E - latestPlan.sl);
+  if(slDist > 0.1){
+    var recCap = ((cap * ((riskPct * scale) / 100)) / (slDist / E));
+    $('cap').value = Math.max(100, Math.min(cap * 3, recCap)).toFixed(0);
+    calc();
+  }
+};
+
+$('reseedBtn').onclick = function(){
+  isFetching = false;
+  isKlinesFetching = false;
+  if(!isLive) toggleLive();
+  else {
+    fetchLiveGold();
+    refreshAllKlines();
+    fetchGoldNews();
+  }
+};
+
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden && currentUser){
+    ensureAudioContext();
+    if(isLive){
+      fetchLiveGold();
+      refreshAllKlines();
+    }
+  }
+});
+
+$('liveBtn').onclick = toggleLive;
+$('setEntBtn').onclick = function(){
+  if($('cur').value){$('ent').value = $('cur').value; calc();}
+};
+$('bL').onclick=function(){dir=1;seg('bL','bS',true);calc()};
+$('bS').onclick=function(){dir=-1;seg('bL','bS',false);calc()};
+$('mP').onclick=function(){mode='P';seg('mP','mA',true);calc()};
+$('mA').onclick=function(){mode='A';seg('mP','mA',false);calc()};
+
+applyTheme();
+applyAuthState(getSessionUser());
+</script>
+</body>
+</html>
